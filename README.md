@@ -1,12 +1,14 @@
-# Self-Supervised Brain-Region Decoding from Local Field Potentials
+# Geometry-Aware Self-Supervised Electrophysiology Representation Learning
 
 Anonymous companion repository for a NeurIPS 2026 submission.
 
-This repo contains the code used for the data pipeline, self-supervised pre-training,
-fine-tuning, evaluation, and figure generation reported in the paper. All identifying
-information (usernames, file paths, institutions, author names, W&B entities,
-SLURM accounts and partitions) has been replaced with environment-variable
-placeholders so that the code can be inspected without revealing author identity.
+This repo contains the code used for the data pipeline, self-supervised
+pre-training, fine-tuning, evaluation, and figure generation reported in the
+paper *Geometry-Aware Self-Supervised Electrophysiology Representation
+Learning*. All identifying information (usernames, file paths, institutions,
+author names, W&B entities, SLURM accounts and partitions) has been replaced
+with environment-variable placeholders so that the code can be inspected
+without revealing author identity.
 
 The ML/algorithmic content is unchanged.
 
