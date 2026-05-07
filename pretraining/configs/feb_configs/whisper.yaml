@@ -1,0 +1,54 @@
+# Whisper encoder backbone config + Ray Tune search space
+backbone: whisper
+pretrained_model: openai/whisper-base
+rand_init: false
+
+# Architecture (whisper-base defaults)
+hidden_size: 512
+num_hidden_layers: 6
+num_attention_heads: 8
+intermediate_size: 2048
+
+# SSL predictor head
+predictor_hidden: 256
+
+# Tunable hyperparameters (Ray Tune search space)
+search_space:
+  lr_ssl:
+    type: loguniform
+    low: 1.0e-5
+    high: 5.0e-4
+  mask_time_prob:
+    type: uniform
+    low: 0.1
+    high: 0.5
+  mask_time_length:
+    type: randint
+    low: 5
+    high: 30
+  hidden_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+  attention_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+  final_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+  weight_decay:
+    type: loguniform
+    low: 1.0e-4
+    high: 0.1
+  ssl_epochs:
+    type: choice
+    values: [5, 10, 20]
+  warmup_steps:
+    type: choice
+    values: [100, 203, 406]
+  warmup_start_factor:
+    type: loguniform
+    low: 0.001
+    high: 0.1

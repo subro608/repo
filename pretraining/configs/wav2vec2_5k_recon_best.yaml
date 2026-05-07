@@ -1,0 +1,61 @@
+# ============================================================
+# Wav2Vec2 5K — Masked Reconstruction SSL full training
+# Source trial: 3863adae  val_loss=0.9287  spatial_corr=0.070
+# HEBO job: 4516603 (rt_w2v2_5k_recon) | 60 trials | 10 epochs
+# Dataset: compact_atlas_5k
+# Epochs: 200
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+seed: 42
+
+# Architecture (wav2vec2-base — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — reconstruction only
+ssl_lambda: 0.0
+dist_lambda: 0.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+recon_lambda: 1.0
+
+# ============================================================
+# Best trial HPs (trial 3863adae, val_loss=0.9287)
+# ============================================================
+lr_ssl: 9.417112603221741e-05
+weight_decay: 0.000923425141610871
+hidden_dropout: 0.14698803495055482
+attention_dropout: 0.09191632083039825
+mask_time_prob: 0.22261076415303727
+mask_time_length: 20
+unfreeze_top_k_layers: 2
+warmup_steps: 100
+warmup_start_factor: 0.022095219016553723
+vicreg_var_coeff: 1.0078634379953373
+vicreg_cov_coeff: 0.012879837669826717
+
+# Full training settings
+batch_size_ssl: 64
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# Embeddings + probe
+metrics_interval: 1
+embed_interval: 1
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

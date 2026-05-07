@@ -1,0 +1,35 @@
+# Whisper self-distillation — best HPs, NO XYZ, Atlas hierarchical labels
+# Same as whisper_distill_atlas_xyz.yaml but without coordinate prediction
+backbone: whisper_distill
+pretrained_model: openai/whisper-base
+rand_init: false
+
+# Architecture (whisper-base defaults)
+hidden_size: 512
+num_hidden_layers: 6
+num_attention_heads: 8
+intermediate_size: 2048
+
+# EMA teacher-student params
+ema_decay: 0.9905
+ema_end_decay: 0.9999
+ema_anneal_end_step: 500
+average_top_k_layers: 6
+
+# Best HPs from Ray Tune 5K probe search (job 2733255)
+lr_ssl: 3.815e-4
+mask_time_prob: 0.409
+mask_time_length: 8
+hidden_dropout: 0.0014
+attention_dropout: 0.059
+weight_decay: 2.19e-4
+warmup_steps: 50
+warmup_start_factor: 0.0598
+batch_size_ssl: 64
+ssl_epochs: 200
+
+# No XYZ auxiliary loss
+xyz_lambda: 0.0
+
+# Atlas hierarchical evaluation — depth 9 (105 classes)
+atlas_depth: 9

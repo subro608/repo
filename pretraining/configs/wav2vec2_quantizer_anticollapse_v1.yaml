@@ -1,0 +1,73 @@
+# ============================================================
+# Wav2Vec2 — Quantizer Anti-Collapse v1
+# Three fixes applied over quantizer_autoloop_best:
+#   Fix 1: gumbel_logit_clamp=10.0  — clamps weight_proj output before
+#           gumbel_softmax, eliminating NaN skip-steps that starve diversity loss
+#   Fix 2: groups=2, cvecs=320      — original wav2vec2 paper config; gives each
+#           codebook 384-dim input subspace (vs 96-dim with G=8) — far easier to
+#           learn a diverse codebook
+#   Fix 3: temperature=0.20, diversity_loss_weight=1.0, vicreg_var_coeff=10.0
+#           — softer distribution + stronger diversity signal now that NaN is gone
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+normalize_context: true
+
+ssl_lambda: 0.15
+dist_lambda: 0.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+lr_ssl: 1.0e-5
+weight_decay: 0.05501688889476478
+hidden_dropout: 0.11203849410176306
+attention_dropout: 0.008174425167928852
+final_dropout: 0.26471909683218836
+unfreeze_top_k_layers: 12
+warmup_steps: 100
+warmup_start_factor: 0.009468077326616742
+grad_clip_norm: 1.0
+
+mask_time_prob: 0.07840542318015391
+mask_time_length: 21
+
+# Fix 2: original wav2vec2 paper groups (G=2, V=320)
+bypass_quantizer: false
+num_codevector_groups: 2
+num_codevectors_per_group: 320
+
+# Fix 3: stronger diversity + softer temperature
+diversity_loss_weight: 1.0
+contrastive_temperature: 0.20
+num_negatives: 100
+
+# Fix 1: Gumbel logit clamp (eliminates NaN skip-steps)
+gumbel_logit_clamp: 10.0
+
+# Fix 3: reduce vicreg to leave room for diversity gradient
+vicreg_var_coeff: 10.0
+vicreg_cov_coeff: 10.0
+vicreg_gamma: 1.0
+
+batch_size_ssl: 64
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+atlas_depth: 9
+
+embed_interval: 5
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

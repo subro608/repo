@@ -1,0 +1,62 @@
+# ============================================================
+# Whisper-Small — Probe-Distance Contrastive (extracols datasets)
+# Same HPs as whisper_small_5k_probe_dist_best (trial 3317e8a0, sc=0.3536)
+# probe_batch: true  — within-probe batching via build_probe_groups()
+# channels_csv       — 2D shank coords (horiz,vert µm), no CCF coords
+# ============================================================
+
+backbone: whisper_distill
+pretrained_model: openai/whisper-small
+rand_init: false
+
+# Architecture (whisper-small — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — probe-distance contrastive only (no SSL reconstruction)
+ssl_lambda: 0.0
+dist_lambda: 1.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+# ============================================================
+# Best trial HPs (trial 3317e8a0, sc=0.3536, val_loss=1.6828)
+# ============================================================
+lr_ssl: 0.00010751927067543252
+weight_decay: 0.0006462145995412895
+hidden_dropout: 0.09450752934113449
+attention_dropout: 0.09938405570168714
+ema_decay: 0.9920074939727783
+average_top_k_layers: 4
+unfreeze_top_k_layers: 12
+warmup_steps: 400
+warmup_start_factor: 0.00860287129935477
+dist_temperature: 0.19799483755238187
+dist_sigma: 60.22511105737467
+queue_size: 0
+
+# 2D probe shank coords (horiz, vert µm from channels.csv — read once at init)
+probe_batch: true
+channels_csv: ${RIVAL_DIR}/data/channels.csv
+
+# Full training settings (ssl_epochs/embed_interval overridden per scale in sbatch)
+batch_size_ssl: 16
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# Embeddings + probe
+embed_interval: 2
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

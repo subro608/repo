@@ -1,0 +1,29 @@
+# Wav2Vec2 — best HPs + XYZ auxiliary loss (standalone long training)
+# Best HPs from trial e882a48d + xyz_lambda=0.023 (from Whisper experiments)
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Best HPs from trial e882a48d
+lr_ssl: 2.98e-4
+mask_time_prob: 0.4123
+mask_time_length: 53
+num_negatives: 100
+hidden_dropout: 0.0129
+attention_dropout: 0.2092
+final_dropout: 0.2383
+weight_decay: 0.000634
+warmup_steps: 100
+warmup_start_factor: 0.0647
+batch_size_ssl: 32
+ssl_epochs: 200
+grad_clip_norm: 1.0
+
+# XYZ auxiliary loss (lambda=0.023 — stable gradients, proven in Whisper experiments)
+xyz_lambda: 0.023

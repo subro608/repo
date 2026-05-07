@@ -1,0 +1,131 @@
+# ============================================================
+# Wav2Vec2 5K — SSL v3 (bypass quantizer + normalize context)
+# Changes vs v2:
+#   - mask_time_prob=0.40 FIXED (was searched 0.05-0.50; small prob→collapse)
+#   - mask_time_length=9  FIXED (was searched 5-60)
+#   - normalize_context=true (Option 2): L2-normalize project_hid output
+#   - bypass_quantizer=true (Option 3): stop-grad predictive coding targets,
+#     no Gumbel-softmax — eliminates codebook collapse by design
+#   - Removed from search: mask_time_prob, mask_time_length, num_negatives,
+#     diversity_loss_weight, reinit_quantizer (irrelevant with bypass)
+#   - Search space reduced: 15 → 10 params (HEBO more efficient)
+# Metric: val_loss (min) — loss_per_mask is now constant-factor, use raw
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (wav2vec2-base — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Anti-collapse: L2-normalize project_hid output (Option 2)
+normalize_context: true
+
+# Anti-collapse: bypass Gumbel quantizer, use stop-grad encoder targets (Option 3)
+bypass_quantizer: true
+
+# Loss weights — SSL only
+ssl_lambda: 1.0
+xyz_lambda: 0.0
+dist_lambda: 0.0
+distpred_lambda: 0.0
+
+# Masking — FIXED (not searched)
+mask_time_prob: 0.40
+mask_time_length: 9
+
+# Fixed training params
+batch_size_ssl: 64
+ssl_epochs: 10
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 1.0
+atlas_depth: 9
+
+# No probe during Ray Tune
+probe_epochs: 0
+max_probe_samples: 0
+detailed_logging: false
+
+# Track collapse metrics every epoch (for CKA analysis)
+embed_interval: 1
+
+# Ray Tune — 1 GPU, sequential, 80 trials
+tune_num_samples: 80
+tune_gpus_per_trial: 1.0
+tune_cpus_per_trial: 8
+tune_metric: val_loss
+tune_metric_mode: min
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}
+
+# ============================================================
+# HEBO Search Space — 10 parameters
+# (mask/diversity/reinit removed — fixed or irrelevant with bypass)
+# ============================================================
+search_space:
+
+  # --- Training ---
+  lr_ssl:
+    type: loguniform
+    low: 5.0e-5
+    high: 1.0e-3
+
+  weight_decay:
+    type: loguniform
+    low: 1.0e-4
+    high: 0.1
+
+  hidden_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+
+  attention_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+
+  final_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+
+  # --- Encoder freezing ---
+  unfreeze_top_k_layers:
+    type: choice
+    values: [2, 4, 6, 8, 12]
+
+  # --- Warmup ---
+  warmup_steps:
+    type: choice
+    values: [100, 200, 400]
+
+  warmup_start_factor:
+    type: loguniform
+    low: 0.001
+    high: 0.1
+
+  # --- Contrastive temperature (bypass: ~6000 negatives vs original 100) ---
+  contrastive_temperature:
+    type: loguniform
+    low: 0.01
+    high: 0.5
+
+  # --- VICReg anti-collapse regularization (still useful on encoder output) ---
+  vicreg_var_coeff:
+    type: loguniform
+    low: 5.0
+    high: 25.0
+
+  vicreg_cov_coeff:
+    type: loguniform
+    low: 0.005
+    high: 1.0

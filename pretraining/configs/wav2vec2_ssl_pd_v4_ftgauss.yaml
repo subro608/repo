@@ -1,0 +1,72 @@
+# ============================================================
+# Wav2Vec2 — joint SSL+Probe-Distance v4 (HEBO best) — ft_gauss config
+# Architecture mirrors wav2vec2_ssl_pd_hebo_v4_best.yaml so that
+# saved ckpts in ray_results/Neurips_2026/w2v2_*_ssl_pd_hebo_v4/
+# load cleanly. SSL/dist losses zeroed and masking disabled — this
+# config is for ft_gauss XYZ regression only.
+#
+# Use with FT_LR_CNN=5e-6 for fullft, FT_LR_BACKBONE=0 + FT_LR_CNN=0 for frozen.
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (must match training ckpt exactly)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Quantizer — qv3 (mirrors training config; required for ckpt load)
+num_codevectors_per_group: 64
+num_codevector_groups: 2
+diversity_loss_weight: 1.0
+normalize_context: true
+
+# Loss weights — DISABLED for ft_gauss (XYZ regression only)
+ssl_lambda: 0.0
+dist_lambda: 0.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+# Backbone HPs (kept from training config; LRs overridden by env)
+lr_ssl: 3.153432987969737e-05
+weight_decay: 0.024209479919501894
+hidden_dropout: 0.058199179172515866
+attention_dropout: 0.09790340065956116
+unfreeze_top_k_layers: 12
+
+# Probe-dist geometry — inert with dist_lambda=0 but kept for completeness
+dist_temperature: 0.037432289386711524
+dist_sigma: 71.92417567415185
+queue_size: 0
+probe_batch: true
+
+# Masking — disabled for XYZ regression FT
+mask_time_prob: 0.0
+mask_time_length: 9
+num_negatives: 100
+
+# Warmup (used by build_param_groups via SequentialLR)
+warmup_steps: 100
+warmup_start_factor: 0.015380276894812193
+
+# Standard ft_gauss bookkeeping
+batch_size_ssl: 64
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+embed_interval: 5
+probe_epochs: 0
+probe_interval: 999
+max_probe_samples: 0
+detailed_logging: false
+save_checkpoints: false
+
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

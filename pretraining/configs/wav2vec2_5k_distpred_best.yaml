@@ -1,0 +1,55 @@
+# ============================================================
+# Wav2Vec2 5K — Distance Prediction full training (best Ray Tune trial)
+# Source trial: 2f499145  spatial_corr=0.1527 (rank #1 in w2v2_5k_distpred_hebo)
+# Previous trial a95e674f had spatial_corr=0.0994 — was rank #5
+# Epochs: 200 (full training with best HPs from w2v2_5k_distpred_hebo)
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (wav2vec2-base — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — distance prediction only
+ssl_lambda: 0.0
+dist_lambda: 0.0
+distpred_lambda: 1.0
+xyz_lambda: 0.0
+
+# ============================================================
+# Best trial HPs (trial 2f499145, spatial_corr=0.1527)
+# ============================================================
+lr_ssl: 2.1090796926234215e-05
+weight_decay: 0.00011309701027851314
+hidden_dropout: 0.10537747293710709
+attention_dropout: 0.172110743017303
+unfreeze_top_k_layers: 8
+warmup_steps: 100
+warmup_start_factor: 0.00333229264740129
+
+# Full training settings
+batch_size_ssl: 64
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# Save embeddings every epoch
+embed_interval: 1
+
+# Linear probe every 10 epochs, 5 epochs of training each time
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

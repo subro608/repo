@@ -1,0 +1,62 @@
+# ============================================================
+# Whisper-tiny 5K — SSL full training
+# Architecture: openai/whisper-tiny (39M params)
+# HPs adapted from whisper-small best trial c0cfdf58 (val_loss=0.0881)
+# Objective: maximise linear probe balanced accuracy (val + test)
+# ============================================================
+
+backbone: whisper_distill
+pretrained_model: openai/whisper-tiny
+rand_init: false
+
+# Architecture (whisper-tiny — fixed)
+hidden_size: 384
+num_hidden_layers: 4
+num_attention_heads: 6
+intermediate_size: 1536
+
+# Loss weights — SSL only
+ssl_lambda_raw: 1.0
+dist_lambda_raw: 0.0
+distpred_lambda_raw: 0.0
+xyz_lambda: 0.0
+
+# ============================================================
+# HPs adapted from whisper-small best trial c0cfdf58
+# Changes vs small: average_top_k_layers 8→4 (tiny only has 4),
+#                   batch_size 16→64 (smaller model fits more)
+# ============================================================
+lr_ssl: 3.908750354896152e-4
+weight_decay: 0.049235573219082
+hidden_dropout: 0.000304035987688419
+attention_dropout: 0.1827156188329001
+ema_decay: 0.9919816400906644
+average_top_k_layers: 4          # whisper-tiny has 4 encoder layers
+mask_time_prob: 0.3355175014324734
+mask_time_length: 5
+num_negatives: 100
+unfreeze_top_k_layers: 0
+warmup_steps: 200
+warmup_start_factor: 0.03129460668183945
+
+# Full training settings
+batch_size_ssl: 64               # whisper-tiny is 6× smaller than small
+ssl_epochs: 100
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# Linear probe every 10 epochs during training (quick monitor)
+probe_epochs: 20
+probe_interval: 10
+max_probe_samples: 2000          # fast check during training
+
+# Save embeddings every 10 epochs
+embed_interval: 10
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

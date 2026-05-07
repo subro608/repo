@@ -1,0 +1,63 @@
+# ============================================================
+# Whisper-small 5K — Distance Contrastive full training (best Ray Tune trial)
+# Source trial: 9df283a2  spatial_corr=0.1554 (rank #1 in ws5k_distc_hebo)
+# Previous trial 8037f3f3 had spatial_corr=0.1188 — was rank #3
+# Epochs: 200 (full training with best HPs from ws5k_distc_hebo)
+# ============================================================
+
+backbone: whisper_distill
+pretrained_model: openai/whisper-small
+rand_init: false
+
+# Architecture (whisper-small — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — distance contrastive only
+ssl_lambda_raw: 0.0
+dist_lambda_raw: 1.0
+distpred_lambda_raw: 0.0
+xyz_lambda: 0.0
+
+# Memory bank (MoCo-style queue)
+queue_size: 512
+
+# ============================================================
+# Best trial HPs (trial 9df283a2, spatial_corr=0.1554)
+# ============================================================
+lr_ssl: 0.000219968597726134
+weight_decay: 0.039978257370709314
+hidden_dropout: 0.012151956731813929
+attention_dropout: 0.12264078855514526
+ema_decay: 0.9918322563171387
+average_top_k_layers: 12
+dist_temperature: 0.7948172982477562
+dist_sigma: 159.26516170427735
+num_negatives: 100
+unfreeze_top_k_layers: 12
+warmup_steps: 200
+warmup_start_factor: 0.004585183439112685
+
+# Full training settings
+batch_size_ssl: 16        # whisper-small; 16 fits on L40S
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# Save embeddings every epoch
+embed_interval: 1
+
+# Linear probe every 10 epochs, 5 epochs of training each time
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

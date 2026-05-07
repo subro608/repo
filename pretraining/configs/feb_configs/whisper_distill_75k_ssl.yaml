@@ -1,0 +1,49 @@
+# Whisper self-distillation — Full 200-epoch SSL-only training on Atlas 75K
+# Same HPs as xyz variant but xyz_lambda=0 (no coordinate prediction)
+# Data: compact_atlas_75k (60K+ train samples, 105 classes at d9)
+backbone: whisper_distill
+pretrained_model: openai/whisper-base
+rand_init: false
+
+# Architecture (whisper-base defaults)
+hidden_size: 512
+num_hidden_layers: 6
+num_attention_heads: 8
+intermediate_size: 2048
+
+# EMA teacher-student params
+ema_decay: 0.9905
+ema_end_decay: 0.9999
+ema_anneal_end_step: 500
+average_top_k_layers: 6
+
+# Best HPs from Ray Tune 5K probe search (job 2733255)
+lr_ssl: 3.815e-4
+mask_time_prob: 0.409
+mask_time_length: 8
+hidden_dropout: 0.0014
+attention_dropout: 0.059
+weight_decay: 2.19e-4
+warmup_steps: 593
+warmup_start_factor: 0.0598
+batch_size_ssl: 64
+ssl_epochs: 200
+
+# NO XYZ auxiliary loss — SSL reconstruction only
+xyz_lambda: 0.0
+
+# Atlas hierarchical evaluation — depth 9 (105 classes)
+atlas_depth: 9
+
+# Training settings
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+
+# Detailed W&B logging
+detailed_logging: true
+embed_interval: 5
+probe_interval: 5
+probe_epochs: 20
+max_probe_samples: 0

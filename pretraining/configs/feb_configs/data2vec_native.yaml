@@ -1,0 +1,74 @@
+# data2vec 2.0 native backbone config + Ray Tune search space
+# Native SSL: EMA teacher-student with L2 regression (no contrastive/quantizer)
+#
+# Paper reference values (data2vec 2.0, Baevski et al. 2023):
+#   mask_prob=0.50, mask_length=5, lr=7.5e-4, ema_decay=0.999→0.99999,
+#   ema_anneal_end_step=75000 (at 400k total steps), avg_top_k=8, weight_decay=0.01
+#
+# NOTE: loss_per_mask normalization is DISABLED for this backbone (mask_factor=1.0)
+# because MSE loss uses mean reduction (already per-element normalized).
+backbone: data2vec_native
+pretrained_model: facebook/data2vec-audio-base
+rand_init: false
+
+# Architecture (fixed — same encoder as data2vec contrastive)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Tunable hyperparameters (paper-informed ranges)
+# NO num_negatives — data2vec native is purely regression-based.
+search_space:
+  lr_ssl:
+    type: loguniform
+    low: 1.0e-5
+    high: 1.0e-3             # Paper uses 7.5e-4 — extended from 5e-4
+  mask_time_prob:
+    type: uniform
+    low: 0.3
+    high: 0.7                # Paper uses 0.50 — centered around paper value
+  mask_time_length:
+    type: randint
+    low: 3
+    high: 15                 # Paper uses 5 — narrowed from 5-60
+  hidden_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+  attention_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+  final_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+  weight_decay:
+    type: loguniform
+    low: 1.0e-4
+    high: 0.1
+  ssl_epochs:
+    type: choice
+    values: [5, 10, 20]
+  warmup_steps:
+    type: choice
+    values: [100, 203, 406]
+  warmup_start_factor:
+    type: loguniform
+    low: 0.001
+    high: 0.1
+  # --- data2vec 2.0 native HPs ---
+  ema_decay:
+    type: loguniform
+    low: 0.99
+    high: 0.9999
+  ema_end_decay:
+    type: choice
+    values: [0.9999, 0.99999]  # Paper uses 0.99999
+  ema_anneal_end_step:
+    type: choice
+    values: [500, 1000, 2000, 4000]  # Scaled for our ~4k max steps (not paper's 400k)
+  average_top_k_layers:
+    type: choice
+    values: [4, 8, 12]         # Paper uses 8

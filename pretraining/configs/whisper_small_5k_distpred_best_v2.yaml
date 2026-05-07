@@ -1,0 +1,55 @@
+# ============================================================
+# Whisper-small 5K — Distance Prediction full training (best Ray Tune trial v2)
+# Source trial: 1887db70  spatial_corr=0.1521 (new HEBO #1 in ws5k_distpred_hebo)
+# Previous config used f16c9d97  spatial_corr=0.1328 — superseded
+# Epochs: 200 (full training with best HPs from ws5k_distpred_hebo)
+# ============================================================
+
+backbone: whisper_distill
+pretrained_model: openai/whisper-small
+rand_init: false
+
+# Architecture (whisper-small — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — distance prediction only
+ssl_lambda_raw: 0.0
+dist_lambda_raw: 0.0
+distpred_lambda_raw: 1.0
+xyz_lambda: 0.0
+
+# ============================================================
+# Best trial HPs (trial 1887db70, spatial_corr=0.1521)
+# ============================================================
+lr_ssl: 0.0001230554424811756
+weight_decay: 0.0009796814832712627
+hidden_dropout: 0.012369366472829062
+attention_dropout: 0.19641789539700139
+unfreeze_top_k_layers: 6
+warmup_steps: 400
+warmup_start_factor: 0.003188795237250593
+
+# Full training settings
+batch_size_ssl: 16        # whisper-small; 16 fits on L40S
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# Save embeddings every epoch
+embed_interval: 1
+
+# Linear probe every 10 epochs, 5 epochs of training each time
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

@@ -1,0 +1,28 @@
+# Best HP config from data2vec Exp 1 HP tuning (contrastive SSL)
+# Trial b09cb3b6 — loss_per_mask: 15.04
+# Backbone: wav2vec2 architecture initialized with data2vec weights
+backbone: data2vec
+pretrained_model: facebook/data2vec-audio-base
+rand_init: false
+
+# Architecture (fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Best HPs from trial b09cb3b6
+lr_ssl: 0.000029
+mask_time_prob: 0.4496
+mask_time_length: 59
+num_negatives: 100
+hidden_dropout: 0.0554
+attention_dropout: 0.1229
+final_dropout: 0.0021
+weight_decay: 0.000634
+ssl_epochs: 50           # Extended from 5 — cosine decay prevents late-epoch instability
+warmup_steps: 100
+warmup_start_factor: 0.065
+batch_size_ssl: 64
+grad_clip_norm: 0.0      # Must match HP tuning (base.yaml uses 0.0). HP trials had grad_norms 135-3435;
+                          # clipping to 1.0 kills learning (reduces effective LR by 200-3000x).

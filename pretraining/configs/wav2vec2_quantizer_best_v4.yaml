@@ -1,0 +1,66 @@
+# ============================================================
+# Wav2Vec2 — Quantizer Anti-Collapse v4
+# Escalation from v3: stronger VICReg, smaller codebook
+#   ssl_lambda: 0.5 → 0.3
+#   vicreg_var_coeff: 50 → 150
+#   vicreg_cov_coeff: 20 → 50
+#   diversity_loss_weight: 1.0 → 2.0
+#   num_codevectors_per_group: 64 → 32
+#   num_negatives: 100 → 150
+#   lr_ssl: 1e-5 → 1.5e-5
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+normalize_context: true
+
+ssl_lambda: 0.3
+dist_lambda: 0.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+lr_ssl: 1.5e-5
+weight_decay: 0.05501688889476478
+hidden_dropout: 0.11203849410176306
+attention_dropout: 0.008174425167928852
+final_dropout: 0.26471909683218836
+unfreeze_top_k_layers: 12
+warmup_steps: 100
+warmup_start_factor: 0.009468077326616742
+grad_clip_norm: 1.0
+
+mask_time_prob: 0.07840542318015391
+mask_time_length: 21
+
+bypass_quantizer: false
+num_codevector_groups: 2
+num_codevectors_per_group: 32
+diversity_loss_weight: 2.0
+contrastive_temperature: 0.10
+num_negatives: 150
+
+vicreg_var_coeff: 150.0
+vicreg_cov_coeff: 50.0
+vicreg_gamma: 1.0
+
+batch_size_ssl: 8
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+atlas_depth: 9
+
+embed_interval: 5
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

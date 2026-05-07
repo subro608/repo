@@ -1,0 +1,32 @@
+# Best HP config from data2vec_native HP tuning (EMA teacher-student MSE)
+# Trial 3fe962e9 — val_loss: 0.00072 (MSE), 20 epochs
+# Native SSL: Data2VecAudioModel + EMA teacher + ConvDecoder
+backbone: data2vec_native
+pretrained_model: facebook/data2vec-audio-base
+rand_init: false
+
+# Architecture (fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Best HPs from trial 3fe962e9
+lr_ssl: 0.000878
+mask_time_prob: 0.472
+mask_time_length: 13
+hidden_dropout: 0.050
+attention_dropout: 0.071
+final_dropout: 0.268
+weight_decay: 0.00915
+ssl_epochs: 50              # Extended from 20 for full training
+warmup_steps: 203
+warmup_start_factor: 0.0112
+batch_size_ssl: 64
+grad_clip_norm: 0.0         # Match HP tuning (base.yaml uses 0.0)
+
+# data2vec 2.0 native HPs
+ema_decay: 0.995
+ema_end_decay: 0.9999
+ema_anneal_end_step: 500
+average_top_k_layers: 8

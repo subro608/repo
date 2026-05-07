@@ -1,0 +1,138 @@
+# ============================================================
+# Wav2Vec2 5K — Quantizer Architecture Ablation (v2)
+# Purpose: find optimal quantizer config (G×V) + all HPs relevant
+#          to quantizer-active (bypass_quantizer=false) training.
+#          v1 fixed LR/masking/negatives from ssl_v3 bypass_quantizer=True
+#          trial — wrong regime, caused val_loss=599 flat-line from ep0.
+#          v2 tunes 10 params: quantizer arch (G,V), lr, negatives,
+#          diversity, temperature, vicreg_var, vicreg_cov, masking (prob, length).
+#          unfreeze fixed at 12.
+# Metric: spatial_corr (max)
+# Search: HEBO, 160 trials, 10 epochs each, 10 params (+ masking)
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (wav2vec2-base — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Use quantizer (not bypass) — this is what we're ablating
+bypass_quantizer: false
+normalize_context: true
+
+# Loss weights — SSL only
+ssl_lambda: 1.0
+xyz_lambda: 0.0
+dist_lambda: 0.0
+distpred_lambda: 0.0
+
+# Fixed HPs (not in search space)
+weight_decay: 0.05501688889476478
+hidden_dropout: 0.11203849410176306
+attention_dropout: 0.008174425167928852
+final_dropout: 0.26471909683218836
+warmup_steps: 100
+warmup_start_factor: 0.009468077326616742
+unfreeze_top_k_layers: 12
+
+# Fixed training params
+batch_size_ssl: 8
+ssl_epochs: 10
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 1.0
+atlas_depth: 9
+
+# Embed every 5 epochs (2 measurements over 10 epochs)
+embed_interval: 5
+probe_epochs: 0
+max_probe_samples: 0
+detailed_logging: false
+
+# Ray Tune — 1 GPU sequential, 160 trials
+tune_num_samples: 160
+tune_gpus_per_trial: 1.0
+tune_cpus_per_trial: 8
+tune_metric: spatial_corr
+tune_metric_mode: max
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}
+
+# ============================================================
+# Search Space — 8 params
+# Quantizer arch (2) + contrastive regime (3) + lr (1) + vicreg (2)
+# 160 trials with HEBO covers this well
+# ============================================================
+search_space:
+
+  # --- Quantizer architecture ---
+  # groups must divide codevector_dim=256 → valid: 1,2,4,8,16
+  # dropped 32/64/128 — caused instability/OOM in v1
+  num_codevector_groups:
+    type: choice
+    values: [1, 2, 4, 8, 16]
+
+  # narrowed from 8-1025; large V with large G caused collapse in v1
+  num_codevectors_per_group:
+    type: randint
+    low: 32
+    high: 513
+
+  # --- Contrastive regime ---
+  # diversity: forces codebook exploration
+  diversity_loss_weight:
+    type: loguniform
+    low: 0.01
+    high: 10.0
+
+  # temperature: narrowed from 0.01-2.0; high temps (>0.5) were unstable in v1
+  contrastive_temperature:
+    type: loguniform
+    low: 0.01
+    high: 0.3
+
+  # negatives drawn from codebook — optimal N depends on G×V
+  num_negatives:
+    type: choice
+    values: [50, 100, 200, 320]
+
+  # --- Masking ---
+  # prob: fraction of time steps masked
+  mask_time_prob:
+    type: uniform
+    low: 0.05
+    high: 0.50
+
+  # length: span length per masked region (9=short/ablation, 53=IBL regime)
+  mask_time_length:
+    type: randint
+    low: 5
+    high: 60
+
+  # --- Learning rate ---
+  # v1 fixed at 5e-5 from bypass mode — val_loss flat from ep0, never moved
+  lr_ssl:
+    type: loguniform
+    low: 1.0e-6
+    high: 1.0e-3
+
+  # --- VICReg anti-collapse regularization ---
+  # var: pushes per-dim std >= 1.0 (prevents embedding collapse)
+  vicreg_var_coeff:
+    type: loguniform
+    low: 0.1
+    high: 10.0
+
+  # cov: penalizes off-diagonal covariance (decorrelation)
+  vicreg_cov_coeff:
+    type: loguniform
+    low: 0.01
+    high: 1.0

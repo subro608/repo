@@ -1,0 +1,40 @@
+# Whisper self-distillation + XYZ coordinate auxiliary loss
+# Tunes only xyz_lambda — all other HPs fixed from best v2 results
+backbone: whisper_distill
+pretrained_model: openai/whisper-base
+rand_init: false
+
+# Architecture (whisper-base defaults)
+hidden_size: 512
+num_hidden_layers: 6
+num_attention_heads: 8
+intermediate_size: 2048
+
+# EMA teacher-student params (fixed)
+ema_decay: 0.995
+ema_end_decay: 0.9999
+ema_anneal_end_step: 500
+average_top_k_layers: 4
+
+# Fixed HPs
+lr_ssl: 1.0e-4
+mask_time_prob: 0.35
+mask_time_length: 22
+hidden_dropout: 0.08
+attention_dropout: 0.1
+weight_decay: 0.003
+warmup_steps: 406
+batch_size_ssl: 32
+ssl_epochs: 20
+
+# GPU config
+tune_gpus_per_trial: 1.0
+tune_cpus_per_trial: 14
+tune_num_samples: 20
+
+# Search space: only xyz_lambda
+search_space:
+  xyz_lambda:
+    type: loguniform
+    low: 0.01
+    high: 10.0

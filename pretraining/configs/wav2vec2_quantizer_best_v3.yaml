@@ -1,0 +1,74 @@
+# ============================================================
+# Wav2Vec2 — Quantizer Anti-Collapse v3
+# Base: v2 (temp=0.10). Changes to fight collapse:
+#   ssl_lambda: 1.0 → 0.5   (reduce InfoNCE dominance)
+#   vicreg_var_coeff: 0.15 → 50.0   (main variance push)
+#   vicreg_cov_coeff: 0.41 → 20.0   (decorrelate dims)
+#   diversity_loss_weight: 0.14 → 1.0 (use more codebook)
+#   num_codevectors_per_group: 470 → 64 (prevent codebook collapse)
+#   num_negatives: 50 → 100 (better contrastive signal)
+#   lr_ssl: 4.3e-6 → 1e-5
+# Rationale: ssl_loss~672 overwhelms vicreg@0.15; need vicreg>50x to compete
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+normalize_context: true
+
+# Loss weights
+ssl_lambda: 0.5
+dist_lambda: 0.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+# HPs from best trial (unchanged except lr)
+lr_ssl: 1.0e-5
+weight_decay: 0.05501688889476478
+hidden_dropout: 0.11203849410176306
+attention_dropout: 0.008174425167928852
+final_dropout: 0.26471909683218836
+unfreeze_top_k_layers: 12
+warmup_steps: 100
+warmup_start_factor: 0.009468077326616742
+grad_clip_norm: 1.0
+
+# Masking (unchanged)
+mask_time_prob: 0.20
+mask_time_length: 21
+
+# Quantizer — smaller codebook to prevent codebook collapse
+bypass_quantizer: false
+num_codevector_groups: 2
+num_codevectors_per_group: 64
+diversity_loss_weight: 1.0
+contrastive_temperature: 0.10
+num_negatives: 100
+
+# VICReg — much stronger to overcome ssl_loss dominance
+vicreg_var_coeff: 50.0
+vicreg_cov_coeff: 20.0
+vicreg_gamma: 1.0
+
+# Training
+batch_size_ssl: 8
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+atlas_depth: 9
+
+# Embeddings + probe
+embed_interval: 5
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

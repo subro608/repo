@@ -1,0 +1,67 @@
+# ============================================================
+# Wav2Vec2 — Quantizer Autoloop Best (NaN-stable fix)
+# groups=8, cvecs=16 (autoloop score=0.799839 — best non-degenerate)
+# 8 groups × 16 codes = 128 total codes, highly factored repr.
+# Other HPs: from HEBO best trial (ssl_v3 baseline)
+# NaN fix (2026-04-08): diversity_loss_weight 1.0→0.1, vicreg_var_coeff 100→10
+#   Root cause: diversity_loss_weight=1.0 + vicreg_var_coeff=100 caused quantizer
+#   projection weights to diverge after ~55 epochs, Gumbel logits → NaN.
+#   grad_clip=1.0 was dominated by VICReg leaving no InfoNCE gradient to regulate
+#   logit growth. Fix: restore diversity_loss_weight to default (0.1), reduce
+#   vicreg_var_coeff so InfoNCE gradient is not clipped away.
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+normalize_context: true
+
+ssl_lambda: 0.15
+dist_lambda: 0.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+lr_ssl: 1.0e-5
+weight_decay: 0.05501688889476478
+hidden_dropout: 0.11203849410176306
+attention_dropout: 0.008174425167928852
+final_dropout: 0.26471909683218836
+unfreeze_top_k_layers: 12
+warmup_steps: 100
+warmup_start_factor: 0.009468077326616742
+grad_clip_norm: 1.0
+
+mask_time_prob: 0.07840542318015391
+mask_time_length: 21
+
+bypass_quantizer: false
+num_codevector_groups: 8
+num_codevectors_per_group: 16
+diversity_loss_weight: 0.6
+contrastive_temperature: 0.10
+num_negatives: 100
+
+vicreg_var_coeff: 25.0
+vicreg_cov_coeff: 10.0
+vicreg_gamma: 1.0
+
+batch_size_ssl: 64
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+atlas_depth: 9
+
+embed_interval: 5
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

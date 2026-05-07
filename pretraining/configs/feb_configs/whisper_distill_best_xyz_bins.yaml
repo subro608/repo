@@ -1,0 +1,31 @@
+# Whisper self-distillation — best HPs + XYZ — spatial bins K=8 classification
+# Same HPs as whisper_distill_best_xyz.yaml, but probe classifies 8 spatial bins
+backbone: whisper_distill
+pretrained_model: openai/whisper-base
+rand_init: false
+
+# Architecture (whisper-base defaults)
+hidden_size: 512
+num_hidden_layers: 6
+num_attention_heads: 8
+intermediate_size: 2048
+
+# EMA teacher-student params
+ema_decay: 0.997
+ema_end_decay: 0.9999
+ema_anneal_end_step: 500
+average_top_k_layers: 4
+
+# Best HPs from Ray Tune trial f5b07fab
+lr_ssl: 1.39e-4
+mask_time_prob: 0.409
+mask_time_length: 8
+hidden_dropout: 0.015
+attention_dropout: 0.052
+weight_decay: 0.00103
+warmup_steps: 100
+batch_size_ssl: 32
+ssl_epochs: 200
+
+# XYZ auxiliary loss
+xyz_lambda: 0.023

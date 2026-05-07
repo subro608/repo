@@ -1,0 +1,68 @@
+# ============================================================
+# Wav2Vec2 — Quantizer Ablation Best Trial v2
+# Base: trial 695e958b (spatial_corr=0.1458)
+# Change: contrastive_temperature 0.047 → 0.10 (fix NaN gradient explosion)
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (wav2vec2-base — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+normalize_context: true
+
+# Loss weights — SSL only
+ssl_lambda: 1.0
+dist_lambda: 0.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+# Best trial HPs (unchanged)
+lr_ssl: 4.329245906821747e-06
+weight_decay: 0.05501688889476478
+hidden_dropout: 0.11203849410176306
+attention_dropout: 0.008174425167928852
+final_dropout: 0.26471909683218836
+unfreeze_top_k_layers: 12
+warmup_steps: 100
+warmup_start_factor: 0.009468077326616742
+grad_clip_norm: 1.0
+
+# Masking
+mask_time_prob: 0.07840542318015391
+mask_time_length: 21
+
+# Quantizer
+bypass_quantizer: false
+num_codevector_groups: 2
+num_codevectors_per_group: 470
+diversity_loss_weight: 0.13930720448568737
+contrastive_temperature: 0.10
+num_negatives: 50
+
+# VICReg anti-collapse
+vicreg_var_coeff: 0.1502152319036225
+vicreg_cov_coeff: 0.41211497309927875
+
+# Full training settings
+batch_size_ssl: 8
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+atlas_depth: 9
+
+# Embeddings + probe
+embed_interval: 5
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

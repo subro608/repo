@@ -1,0 +1,58 @@
+# ============================================================
+# Whisper-Small 5K — Single-pass Masked Reconstruction full training
+# Source trial: 363bd140  val_loss=1.0092  spatial_corr=0.1022
+# HEBO job: ws5k_recon_hebo | 46 trials | 10 epochs
+# Epochs: 200
+# ============================================================
+
+backbone: whisper_distill
+pretrained_model: openai/whisper-small
+rand_init: false
+
+# Architecture (whisper-small — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — recon only (no teacher-student SSL)
+ssl_lambda_raw: 0.0
+dist_lambda_raw: 0.0
+distpred_lambda_raw: 0.0
+xyz_lambda: 0.0
+recon_lambda: 1.0
+
+# ============================================================
+# Best trial HPs (trial 363bd140, val_loss=1.0092)
+# ============================================================
+lr_ssl: 3.537263092724495e-05
+weight_decay: 0.0005725662781410471
+hidden_dropout: 3.629954064726659e-05
+attention_dropout: 0.1016738450005349
+mask_time_prob: 0.2458302784934666
+mask_time_length: 10
+unfreeze_top_k_layers: 8
+warmup_steps: 400
+warmup_start_factor: 0.005548772773316837
+vicreg_var_coeff: 1.012587730016756
+vicreg_cov_coeff: 0.38975217403988865
+
+# Full training settings
+batch_size_ssl: 16
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# Embeddings + probe
+embed_interval: 1
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

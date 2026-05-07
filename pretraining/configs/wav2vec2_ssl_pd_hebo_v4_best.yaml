@@ -1,0 +1,95 @@
+# ============================================================
+# Wav2Vec2 — SSL (InfoNCE) + Probe-Distance Contrastive — FULL TRAINING
+# Best HPs from HEBO v4 (job 7131114), trial 6eb3801d (re-ranked manually).
+# Reported best by Ray was wrong (rank 29/80, sc=0.087); true best:
+#   trial 6eb3801d  spatial_corr=0.1978 (peak ep6/10)  val_loss=3414.8
+# Forked from wav2vec2_5k_ssl_probe_dist_hebo.yaml (qv3 quantizer baked in,
+# unfreeze=12 fixed, coord_dim=2, probe_batch=true, queue_size=0).
+# Caveat: peak was mid-training (ep6→0.198, ep9→0.132 decay) and dist_lambda
+# is unusually high (7.74). Watch the spatial_corr curve carefully — early
+# stopping or best-by-spatial_corr checkpoint selection recommended.
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (wav2vec2-base — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Quantizer — qv3 settings (combined SSL+X requires these per feedback_w2v2_combined_quantizer_v3.md)
+num_codevectors_per_group: 64
+num_codevector_groups: 2
+diversity_loss_weight: 1.0
+normalize_context: true
+
+# Loss weights — SSL + probe-distance combined (trial 6eb3801d)
+ssl_lambda: 1.0
+dist_lambda: 7.735888958100066
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+# ============================================================
+# Best trial HPs (HEBO v4 trial 6eb3801d)
+# ============================================================
+lr_ssl: 3.153432987969737e-05
+weight_decay: 0.024209479919501894
+hidden_dropout: 0.058199179172515866
+attention_dropout: 0.09790340065956116
+
+# InfoNCE SSL masking
+mask_time_prob: 0.14340833723545077
+mask_time_length: 9
+num_negatives: 100
+
+# Probe-distance contrastive geometry (sharp + tight)
+dist_temperature: 0.037432289386711524
+dist_sigma: 71.92417567415185
+
+# Warmup
+warmup_steps: 100
+warmup_start_factor: 0.015380276894812193
+
+# Encoder fully unfrozen (fixed in v4 search per feedback_hebo_unfreeze_search_collapses.md)
+unfreeze_top_k_layers: 12
+
+# 2D probe shank coords from matched dataset (sample[3]=(horiz, vert) µm)
+probe_batch: true
+coord_dim: 2
+
+# MoCo queue disabled — breaks within-probe constraint for distc
+queue_size: 0
+
+# Training
+batch_size_ssl: 64
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 1.0
+atlas_depth: 9
+
+# Embeddings + probe — full-training settings (HEBO had these disabled).
+# Three checkpoints saved under <results_dir>/checkpoints/:
+#   - ssl_wav2vec2_best.pt          → best probe_acc epoch
+#   - ssl_wav2vec2_best_valloss.pt  → lowest val_loss epoch
+#   - ssl_wav2vec2_latest.pt        → most recent epoch (resume-ready)
+# This trial was HEBO-selected by spatial_corr (peaked ep6/10), so for eval
+# also inspect metrics_per_epoch.csv + per-epoch embeddings (embed_interval=2)
+# to find the spatial_corr peak — pick whichever named ckpt is closest, or
+# fall back to embeddings_ep{N:04d}.npz for embedding-only eval.
+save_checkpoints: true
+embed_interval: 2          # fine-grained trajectory (peak was mid-training in HEBO)
+metrics_interval: 1
+max_embed_samples: 10000
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

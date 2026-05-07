@@ -1,0 +1,88 @@
+# ============================================================
+# Whisper-small — Probe-Distance Contrastive SSL + VICReg tuning
+# Dataset: compact_atlas_merged_probe_dist_25k
+# All HPs frozen from best trial 36a3d6b9 (sc=0.359)
+# Only tuning: vicreg_var_coeff, vicreg_cov_coeff
+# Goal: add anti-collapse regularization to prevent cosine→1.0
+# ============================================================
+
+backbone: whisper_distill
+pretrained_model: openai/whisper-small
+rand_init: false
+
+# Architecture (whisper-small)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — dist contrastive only (from best trial)
+ssl_lambda: 0.0
+dist_lambda: 1.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+# Fixed from best trial 36a3d6b9
+lr_ssl: 3.27e-05
+weight_decay: 0.00516
+warmup_steps: 800
+warmup_start_factor: 0.0545
+ema_decay: 0.9926
+average_top_k_layers: 6
+unfreeze_top_k_layers: 12
+dist_temperature: 0.01125
+dist_sigma: 35.67
+hidden_dropout: 0.051
+attention_dropout: 0.256
+num_negatives: 100
+
+# Fixed training settings
+batch_size_ssl: 16
+ssl_epochs: 10
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# MoCo queue disabled
+queue_size: 0
+
+# 2D probe shank coords
+probe_batch: true
+coord_dim: 2
+
+# Probe side-monitor
+probe_interval: 5
+probe_epochs: 20
+max_probe_samples: 0
+
+# Save embeddings every epoch
+embed_interval: 1
+detailed_logging: true
+
+# Ray Tune settings
+tune_num_samples: 40
+tune_gpus_per_trial: 1.0
+tune_cpus_per_trial: 8
+tune_metric: spatial_corr
+tune_metric_mode: max
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}
+
+# ============================================================
+# HEBO Search Space — 2 parameters only (VICReg anti-collapse)
+# ============================================================
+search_space:
+
+  vicreg_var_coeff:
+    type: loguniform
+    low: 0.1
+    high: 100.0
+
+  vicreg_cov_coeff:
+    type: loguniform
+    low: 0.01
+    high: 10.0

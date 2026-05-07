@@ -1,0 +1,61 @@
+# ============================================================
+# Wav2Vec2 — Probe-Distance Contrastive v2 (merged_probe_dist datasets)
+# HEBO v2 best trial 5ff32c0f (sc=0.236, val_loss=1.31)
+# 2D shank coords (horiz,vert µm) baked into dataset as shank_pos[2]
+# probe_batch: true  — within-probe batching via build_probe_groups()
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (wav2vec2-base — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — probe-distance contrastive only
+ssl_lambda: 0.0
+dist_lambda: 1.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+# ============================================================
+# Best trial HPs (HEBO v2, trial 5ff32c0f, sc=0.2359, val_loss=1.3125)
+# ============================================================
+lr_ssl: 1.2860719609314532e-05
+weight_decay: 0.00015299952112595388
+hidden_dropout: 0.15708683758018124
+attention_dropout: 0.15852616727352142
+unfreeze_top_k_layers: 8
+warmup_steps: 200
+warmup_start_factor: 0.008081447226589185
+dist_temperature: 0.122767770660857
+dist_sigma: 31.881935167402826
+queue_size: 0
+
+# 2D probe shank coords (horiz, vert µm) — baked into merged_probe_dist datasets as sample[3]
+coord_dim: 2
+probe_batch: true
+
+# Full training settings (ssl_epochs/embed_interval overridden per scale in sbatch)
+batch_size_ssl: 64
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# Embeddings + probe
+embed_interval: 2
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+max_embed_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

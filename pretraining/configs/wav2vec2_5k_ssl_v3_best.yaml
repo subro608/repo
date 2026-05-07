@@ -1,0 +1,66 @@
+# ============================================================
+# Wav2Vec2 5K — SSL v3 full training (best Ray Tune trial)
+# Source trial: 80eee353  val_loss=10.8685
+# Epochs: 200 (full training with best HPs from w2v2_5k_ssl_v3_hebo)
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (wav2vec2-base — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Anti-collapse options (ssl_v3)
+normalize_context: true
+bypass_quantizer: true
+
+# Loss weights — SSL only
+ssl_lambda: 1.0
+xyz_lambda: 0.0
+dist_lambda: 0.0
+distpred_lambda: 0.0
+
+# Masking — FIXED (same as Ray Tune)
+mask_time_prob: 0.40
+mask_time_length: 9
+
+# ============================================================
+# Best trial HPs (trial 80eee353, val_loss=10.8685)
+# ============================================================
+lr_ssl: 5.0134437382145054e-05
+weight_decay: 0.05501688889476478
+hidden_dropout: 0.11203849410176306
+attention_dropout: 0.008174425167928852
+final_dropout: 0.26471909683218836
+unfreeze_top_k_layers: 8
+warmup_steps: 100
+warmup_start_factor: 0.009468077326616742
+contrastive_temperature: 0.41385946151090325
+vicreg_var_coeff: 5.154945166497528
+vicreg_cov_coeff: 0.05280957057370971
+
+# Full training settings
+batch_size_ssl: 64
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 1.0
+atlas_depth: 9
+
+# Save embeddings every epoch
+embed_interval: 1
+
+# Linear probe every 10 epochs, 5 epochs of training each time
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

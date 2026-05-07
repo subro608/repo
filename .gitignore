@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Data / cache / logs
+*.npz
+*.npy
+*.pkl
+*.pt
+*.ckpt
+*.h5
+*.hdf5
+*.nwb
+*.nrrd
+*.parquet
+.cache_*
+slurm_logs/
+slurm-*.out
+slurm-*.err
+ray_results/
+checkpoints/
+wandb/
+wandb_cache/
+runs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp

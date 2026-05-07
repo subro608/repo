@@ -1,0 +1,43 @@
+# PatchTST backbone config + Ray Tune search space
+backbone: patchtst
+pretrained_model: null  # train from scratch on LFP
+rand_init: true
+
+# Architecture
+context_length: 3750  # 3s at 1250 Hz, native — no resampling
+
+# Tunable hyperparameters
+search_space:
+  lr_ssl:
+    type: loguniform
+    low: 1.0e-5
+    high: 1.0e-3
+  patch_length:
+    type: choice
+    values: [32, 64, 128]
+  patch_stride:
+    type: choice
+    values: [8, 16, 32, 64]
+  d_model:
+    type: choice
+    values: [128, 256, 512]
+  num_layers:
+    type: choice
+    values: [3, 6, 8]
+  num_heads:
+    type: choice
+    values: [4, 8]
+  ffn_dim:
+    type: choice
+    values: [512, 1024, 2048]
+  dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+  mask_ratio:
+    type: uniform
+    low: 0.2
+    high: 0.6
+  ssl_epochs:
+    type: choice
+    values: [5, 10, 20]

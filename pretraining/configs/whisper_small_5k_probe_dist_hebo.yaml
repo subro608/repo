@@ -1,0 +1,128 @@
+# ============================================================
+# Whisper-small — Probe-Distance Contrastive SSL (no InfoNCE)
+# Dataset: compact_atlas_merged_probe_dist_5k
+#   - 5K samples per split, 2D shank coords via channels_csv
+# HP search: HEBO (heteroscedastic GP + Sobol seeding)
+# Loss: soft distance-weighted contrastive using 2D shank distance
+# Signal: channels close together on probe → similar embeddings
+# queue_size=0: MoCo queue disabled (would break within-probe constraint)
+# Metric: spatial_corr (max) — Spearman rho between embedding and depth distances
+# ============================================================
+
+backbone: whisper_distill
+pretrained_model: openai/whisper-small
+rand_init: false
+
+# Architecture (whisper-small)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — dist contrastive only
+ssl_lambda: 0.0
+dist_lambda: 1.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+# Fixed: always 100 negatives (in-batch)
+num_negatives: 100
+
+# Fixed training settings
+batch_size_ssl: 16        # whisper-small; 16 fits on L40S
+ssl_epochs: 10            # per trial
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# MoCo queue disabled — would break within-probe constraint
+queue_size: 0
+
+# 2D probe shank coords embedded in dataset at sample[3] = (horiz, vert) µm
+probe_batch: true
+coord_dim: 2
+
+# Probe side-monitor (not tune metric)
+probe_interval: 5
+probe_epochs: 20
+max_probe_samples: 0
+
+# Save embeddings every epoch
+embed_interval: 1
+detailed_logging: true
+
+# Ray Tune settings
+tune_num_samples: 80
+tune_gpus_per_trial: 1.0
+tune_cpus_per_trial: 8
+tune_metric: spatial_corr
+tune_metric_mode: max
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}
+
+# ============================================================
+# HEBO Search Space — 11 parameters
+# dist_sigma in µm along probe shank (max depth ~3840 µm, channel spacing 20 µm)
+# ============================================================
+search_space:
+
+  # --- Training ---
+  lr_ssl:
+    type: loguniform
+    low: 1.0e-5
+    high: 5.0e-4
+
+  weight_decay:
+    type: loguniform
+    low: 1.0e-4
+    high: 0.1
+
+  hidden_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+
+  attention_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+
+  # --- EMA teacher ---
+  ema_decay:
+    type: uniform
+    low: 0.990
+    high: 0.9999
+
+  average_top_k_layers:
+    type: choice
+    values: [2, 4, 6, 8, 12]
+
+  # --- Probe-distance contrastive geometry ---
+  dist_temperature:
+    type: loguniform
+    low: 0.005
+    high: 1.0
+
+  dist_sigma:
+    type: loguniform
+    low: 25.0
+    high: 500.0
+
+  # --- Encoder freezing ---
+  unfreeze_top_k_layers:
+    type: choice
+    values: [0, 2, 4, 6, 8, 12]
+
+  # --- Warmup ---
+  warmup_steps:
+    type: choice
+    values: [50, 100, 200, 400]
+
+  warmup_start_factor:
+    type: loguniform
+    low: 0.001
+    high: 0.1

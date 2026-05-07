@@ -1,0 +1,65 @@
+# ============================================================
+# Wav2Vec2 — IBL best HPs (trial e882a48d) applied to Allen data
+# Source: IBL_BWM_raytune_LawrenceLu branch, wav2vec2_best.yaml
+# Purpose: test whether IBL HP regime (long masks, real quantizer,
+#          moderate LR) transfers to Allen 25k/75k.
+# Key differences from our ssl_v2 best (ce9462f0):
+#   - mask_time_length: 53 vs 17 (3x longer spans)
+#   - mask_time_prob:   0.41 vs 0.09 (4x more masking)
+#   - lr_ssl:           2.98e-4 vs 8.0e-4 (lower)
+#   - warmup_start_factor: 0.0647 vs 0.0029 (much larger)
+#   - bypass_quantizer: false (real Gumbel quantizer, as in IBL)
+#   - no VICReg
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (wav2vec2-base — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Real Gumbel quantizer (not bypass) — as used in IBL
+bypass_quantizer: false
+normalize_context: true
+
+# Loss weights — SSL only
+ssl_lambda: 1.0
+xyz_lambda: 0.0
+dist_lambda: 0.0
+distpred_lambda: 0.0
+
+# IBL best HPs (trial e882a48d)
+lr_ssl: 2.98e-4
+mask_time_prob: 0.4123
+mask_time_length: 53
+num_negatives: 100
+hidden_dropout: 0.0129
+attention_dropout: 0.2092
+final_dropout: 0.2383
+weight_decay: 6.34e-4
+warmup_steps: 100
+warmup_start_factor: 0.0647
+unfreeze_top_k_layers: 12
+
+# Training
+batch_size_ssl: 64
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 1.0
+atlas_depth: 9
+ssl_epochs: 200
+
+# Logging
+detailed_logging: true
+probe_epochs: 5
+max_probe_samples: 5000
+probe_interval: 10
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

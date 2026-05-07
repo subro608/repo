@@ -1,0 +1,22 @@
+# Shared config for all backbones
+data: Allen
+seed: 42
+batch_size_ssl: 64
+amp: false
+num_workers: 2
+prefetch_factor: 10
+grad_clip_norm: 0.0            # Match Subrajit's raytune branch — no gradient clipping
+warmup_steps: 203              # ~1 epoch of warmup (13k samples / batch 64)
+warmup_start_factor: 0.01     # Start at 1% of target LR
+
+# Paths (use ${USER} or override via env/CLI)
+compact_data_path: ""  # set via sbatch or CLI
+
+# Ray Tune — fractional GPU (3 parallel trials on 1 H200)
+tune_num_samples: 500
+tune_gpus_per_trial: 0.33
+tune_cpus_per_trial: 5
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

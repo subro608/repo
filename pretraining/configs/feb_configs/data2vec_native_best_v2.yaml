@@ -1,0 +1,33 @@
+# Best HP config from data2vec_native HP tuning — HEALTHY trial (no mode collapse)
+# Trial 7951a452 — val_loss: 0.00531, train_loss: 0.041, 20 epochs
+# Native SSL: Data2VecAudioModel + EMA teacher + ConvDecoder
+# NOTE: v1 used collapsed trial 3fe962e9 (ema_anneal_end_step=500 → embeddings collapsed)
+backbone: data2vec_native
+pretrained_model: facebook/data2vec-audio-base
+rand_init: false
+
+# Architecture (fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Best HPs from trial 7951a452 (healthy, non-collapsed)
+lr_ssl: 0.00011967
+mask_time_prob: 0.4753
+mask_time_length: 12
+hidden_dropout: 0.0321
+attention_dropout: 0.0109
+final_dropout: 0.2456
+weight_decay: 0.003270
+ssl_epochs: 50              # Extended from 20 for full training
+warmup_steps: 203
+warmup_start_factor: 0.032851
+batch_size_ssl: 64
+grad_clip_norm: 0.0
+
+# data2vec 2.0 native HPs — CRITICAL: anneal_end_step=2000 (not 500!)
+ema_decay: 0.997603
+ema_end_decay: 0.9999
+ema_anneal_end_step: 2000
+average_top_k_layers: 8

@@ -1,0 +1,59 @@
+# ============================================================
+# Whisper-small 5K — SSL full training (best Ray Tune trial)
+# Source trial: c0cfdf58  val_loss=0.0881
+# Epochs: 200 (full training with best HPs from ws5k_ssl_hebo)
+# ============================================================
+
+backbone: whisper_distill
+pretrained_model: openai/whisper-small
+rand_init: false
+
+# Architecture (whisper-small — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — SSL only (whisper_distill uses raw-weight normalization)
+ssl_lambda_raw: 1.0
+dist_lambda_raw: 0.0
+distpred_lambda_raw: 0.0
+xyz_lambda: 0.0
+
+# ============================================================
+# Best trial HPs (trial c0cfdf58, val_loss=0.0881)
+# ============================================================
+lr_ssl: 3.908750354896152e-4
+weight_decay: 0.049235573219082
+hidden_dropout: 0.000304035987688419
+attention_dropout: 0.1827156188329001
+ema_decay: 0.9919816400906644
+average_top_k_layers: 8
+mask_time_prob: 0.3355175014324734
+mask_time_length: 5
+num_negatives: 100
+unfreeze_top_k_layers: 0
+warmup_steps: 200
+warmup_start_factor: 0.03129460668183945
+
+# Full training settings
+batch_size_ssl: 16        # whisper-small; 16 fits on L40S
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# Save embeddings every epoch
+embed_interval: 1
+
+# Linear probe every 10 epochs, 5 epochs of training each time
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}

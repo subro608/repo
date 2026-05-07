@@ -1,0 +1,23 @@
+# Core
+torch>=2.0.0
+torchaudio>=2.0.0
+transformers>=4.40.0
+numpy>=1.23.0
+
+# Backbone-specific
+momentfm>=0.1.0       # MOMENT backbone
+
+# HP tuning
+ray[tune]>=2.9.0
+optuna>=3.0.0
+
+# Config
+pyyaml>=6.0
+
+# Logging
+wandb>=0.16.0
+
+# Visualization (for compare_results.py)
+matplotlib>=3.7.0
+pandas>=2.0.0
+seaborn>=0.12.0

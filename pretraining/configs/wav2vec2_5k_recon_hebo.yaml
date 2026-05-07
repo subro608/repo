@@ -1,0 +1,117 @@
+# ============================================================
+# Wav2Vec2 5K — Masked Reconstruction SSL (MAE/BERT style)
+# Dataset: Allen compact_atlas_5k
+# No contrastive, no quantizer — single forward pass:
+#   masked input → transformer → linear decoder → MSE vs
+#   feature_projection output (768-dim, stop-grad targets)
+# Loss: recon_lambda=1.0 (MSE at masked positions only)
+# No checkpoints, no embeddings — per-epoch metrics CSV only
+# Metric: val_loss (min) | 60 HEBO trials | 10 epochs/trial
+# ============================================================
+
+backbone: wav2vec2
+pretrained_model: facebook/wav2vec2-base
+rand_init: false
+
+# Architecture (wav2vec2-base — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — reconstruction only
+ssl_lambda: 0.0
+dist_lambda: 0.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+recon_lambda: 1.0
+
+# Fixed training params
+batch_size_ssl: 64
+ssl_epochs: 10
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# No checkpoints, no .npz embeddings — per-epoch metrics CSV only
+save_checkpoints: false
+embed_interval: 0
+metrics_interval: 1
+
+# No probe during Ray Tune
+probe_epochs: 0
+probe_interval: 0
+max_probe_samples: 0
+detailed_logging: false
+
+# Ray Tune settings
+tune_num_samples: 60
+tune_gpus_per_trial: 1.0
+tune_cpus_per_trial: 8
+tune_metric: val_loss
+tune_metric_mode: min
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}
+
+# ============================================================
+# HEBO Search Space — 11 parameters
+# mask_time_prob / mask_time_length + VICReg coeffs searched
+# ============================================================
+search_space:
+
+  lr_ssl:
+    type: loguniform
+    low: 1.0e-5
+    high: 5.0e-4
+
+  weight_decay:
+    type: loguniform
+    low: 1.0e-4
+    high: 0.1
+
+  hidden_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+
+  attention_dropout:
+    type: uniform
+    low: 0.0
+    high: 0.3
+
+  mask_time_prob:
+    type: uniform
+    low: 0.05
+    high: 0.50
+
+  mask_time_length:
+    type: choice
+    values: [5, 10, 15, 20, 30]
+
+  unfreeze_top_k_layers:
+    type: choice
+    values: [0, 2, 4, 6, 8, 12]
+
+  warmup_steps:
+    type: choice
+    values: [50, 100, 200, 400]
+
+  warmup_start_factor:
+    type: loguniform
+    low: 0.001
+    high: 0.1
+
+  # --- VICReg anti-collapse ---
+  vicreg_var_coeff:
+    type: loguniform
+    low: 1.0
+    high: 100.0
+
+  vicreg_cov_coeff:
+    type: loguniform
+    low: 0.01
+    high: 10.0

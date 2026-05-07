@@ -1,0 +1,60 @@
+# ============================================================
+# Whisper-Small 5K — Probe-Distance Contrastive full training
+# Source trial: 3317e8a0  spatial_corr=0.3536  val_loss=1.6828
+# HEBO job: 4465338 (ws5k_probe_dist_hebo) | 80 trials | 10 epochs
+# Dataset: compact_atlas_5k_probe_dist_v2 (within-probe channel distances)
+# Epochs: 200
+# ============================================================
+
+backbone: whisper_distill
+pretrained_model: openai/whisper-small
+rand_init: false
+
+# Architecture (whisper-small — fixed)
+hidden_size: 768
+num_hidden_layers: 12
+num_attention_heads: 12
+intermediate_size: 3072
+
+# Loss weights — probe-distance contrastive only
+ssl_lambda: 0.0
+dist_lambda: 1.0
+distpred_lambda: 0.0
+xyz_lambda: 0.0
+
+# ============================================================
+# Best trial HPs (trial 3317e8a0, sc=0.3536, val_loss=1.6828)
+# ============================================================
+lr_ssl: 0.00010751927067543252
+weight_decay: 0.0006462145995412895
+hidden_dropout: 0.09450752934113449
+attention_dropout: 0.09938405570168714
+ema_decay: 0.9920074939727783
+average_top_k_layers: 4
+unfreeze_top_k_layers: 12
+warmup_steps: 400
+warmup_start_factor: 0.00860287129935477
+dist_temperature: 0.19799483755238187
+dist_sigma: 60.22511105737467
+queue_size: 0
+probe_batch: true
+
+# Full training settings
+batch_size_ssl: 16        # whisper-small; 16 fits on L40S (64 OOMs, job 4547028)
+ssl_epochs: 200
+amp: false
+num_workers: 4
+prefetch_factor: 10
+grad_clip_norm: 0.0
+atlas_depth: 9
+
+# Embeddings + probe
+embed_interval: 1
+probe_epochs: 5
+probe_interval: 10
+max_probe_samples: 5000
+detailed_logging: true
+
+# WandB
+wandb_project: lfp2vec_training
+wandb_entity: ${WANDB_ENTITY}
