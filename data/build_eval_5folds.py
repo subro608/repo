@@ -6,7 +6,7 @@ Sources (val and test pooled separately, deduped by meta_str):
 Output: compact_atlas_eval_sets/set{1..5}/val + test
         Each set: ~16.6K val, ~16K test, all 105 classes.
 
-compact_atlas_25k val/test is NOT modified.
+atlas_data/scale_25k val/test is NOT modified.
 """
 
 import pickle, glob, collections, random
@@ -19,16 +19,16 @@ N_FOLDS = 5
 SAMPLES_PER_FILE = 5000
 
 VAL_SRCS = [
-    ATLAS / "compact_atlas_25k"  / "val",
-    ATLAS / "compact_atlas_75k"  / "val_original",
-    ATLAS / "compact_atlas_240k" / "val_original",
-    ATLAS / "compact_atlas_1M"   / "val_original",
+    ATLAS / "atlas_data/scale_25k"  / "val",
+    ATLAS / "atlas_data/scale_75k"  / "val_original",
+    ATLAS / "atlas_data/scale_240k" / "val_original",
+    ATLAS / "atlas_data/scale_1M"   / "val_original",
 ]
 TEST_SRCS = [
-    ATLAS / "compact_atlas_25k"  / "test",
-    ATLAS / "compact_atlas_75k"  / "test_original",
-    ATLAS / "compact_atlas_240k" / "test_original",
-    ATLAS / "compact_atlas_1M"   / "test_original",
+    ATLAS / "atlas_data/scale_25k"  / "test",
+    ATLAS / "atlas_data/scale_75k"  / "test_original",
+    ATLAS / "atlas_data/scale_240k" / "test_original",
+    ATLAS / "atlas_data/scale_1M"   / "test_original",
 ]
 
 
@@ -79,7 +79,7 @@ def save_split(samples, out_dir):
 def main():
     import numpy as np
 
-    meta      = pickle.load(open(ATLAS / "compact_atlas_25k" / "metadata.pkl", "rb"))
+    meta      = pickle.load(open(ATLAS / "atlas_data/scale_25k" / "metadata.pkl", "rb"))
     eff_map   = meta["effective_label_maps_by_depth"][9]
     id_to_name = meta["effective_id_to_name_by_depth"][9]
 
@@ -116,7 +116,7 @@ def main():
     # Copy metadata to each set dir
     import shutil
     for i in range(1, N_FOLDS + 1):
-        shutil.copy2(ATLAS / "compact_atlas_25k" / "metadata.pkl",
+        shutil.copy2(ATLAS / "atlas_data/scale_25k" / "metadata.pkl",
                      OUT / f"set{i}" / "metadata.pkl")
 
     print(f"\nDone. Eval sets at: {OUT}")

@@ -1,6 +1,6 @@
 # ============================================================
 # Wav2Vec2 5K — Masked Reconstruction SSL (MAE/BERT style)
-# Dataset: Allen compact_atlas_5k
+# Dataset: Allen atlas_data/scale_5k
 # No contrastive, no quantizer — single forward pass:
 #   masked input → transformer → linear decoder → MSE vs
 #   feature_projection output (768-dim, stop-grad targets)
@@ -54,7 +54,7 @@ tune_metric: val_loss
 tune_metric_mode: min
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}
 
 # ============================================================

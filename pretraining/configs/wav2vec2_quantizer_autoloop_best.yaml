@@ -3,7 +3,7 @@
 # groups=8, cvecs=16 (autoloop score=0.799839 — best non-degenerate)
 # 8 groups × 16 codes = 128 total codes, highly factored repr.
 # Other HPs: from HEBO best trial (ssl_v3 baseline)
-# NaN fix (2026-04-08): diversity_loss_weight 1.0→0.1, vicreg_var_coeff 100→10
+# NaN fix: diversity_loss_weight 1.0→0.1, vicreg_var_coeff 100→10
 #   Root cause: diversity_loss_weight=1.0 + vicreg_var_coeff=100 caused quantizer
 #   projection weights to diverge after ~55 epochs, Gumbel logits → NaN.
 #   grad_clip=1.0 was dominated by VICReg leaving no InfoNCE gradient to regulate
@@ -63,5 +63,5 @@ probe_interval: 10
 max_probe_samples: 5000
 detailed_logging: true
 
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

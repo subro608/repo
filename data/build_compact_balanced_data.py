@@ -116,19 +116,19 @@ def parse_electrode_id(meta_str: str) -> int:
 def main():
     parser = argparse.ArgumentParser(description="Build compact balanced data")
     parser.add_argument("--train-index", type=str,
-                        default="${REPO_ROOT}/blind_localization/data/balanced_index_train.pkl",
+                        default=os.path.expandvars("${REPO_ROOT}/${DATA_DIR}/balanced_index_train.pkl"),
                         help="Path to balanced_index_train.pkl")
     parser.add_argument("--val-index", type=str,
-                        default="${REPO_ROOT}/blind_localization/data/balanced_index_val.pkl",
+                        default=os.path.expandvars("${REPO_ROOT}/${DATA_DIR}/balanced_index_val.pkl"),
                         help="Path to balanced_index_val.pkl")
     parser.add_argument("--test-index", type=str,
-                        default="${REPO_ROOT}/blind_localization/data/balanced_index_test.pkl",
+                        default=os.path.expandvars("${REPO_ROOT}/${DATA_DIR}/balanced_index_test.pkl"),
                         help="Path to balanced_index_test.pkl")
     parser.add_argument("--channels-csv", type=str,
-                        default="${REPO_ROOT}/data/channels.csv",
+                        default=os.path.expandvars("${REPO_ROOT}/data/channels.csv"),
                         help="Path to channels.csv for CCF coordinates")
     parser.add_argument("--output-dir", type=str,
-                        default="${REPO_ROOT}/blind_localization/data/compact_balanced",
+                        default=os.path.expandvars("${REPO_ROOT}/${DATA_DIR}/compact_balanced"),
                         help="Output directory for compact data")
     parser.add_argument("--samples-per-file", type=int, default=200,
                         help="Max samples per output file (default: 200)")

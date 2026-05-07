@@ -6,7 +6,7 @@ Modes:
   mlp     — Frozen backbone → MLP(D→256→128→num_classes)
   all     — Run both linear and mlp
 
-Train/val: compact_atlas_25k  |  Test: compact_atlas_eval_sets (set1..set5)
+Train/val: atlas_data/scale_25k  |  Test: compact_atlas_eval_sets (set1..set5)
 Probe depth: 9 (105 effective classes)
 
 Outputs per run (in output_dir/):
@@ -46,11 +46,10 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-ALPHABRAIN_ROOT = PROJECT_ROOT.parent / "repo"
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+sys.path.insert(0, str(PROJECT_ROOT / "pretraining"))
 
-from backbones import get_backbone
-from utils.preprocessing import preprocess_batch
+from backbones import get_backbone  # noqa: E402
+from utils.preprocessing import preprocess_batch  # noqa: E402
 
 try:
     import wandb
@@ -370,13 +369,13 @@ def main():
     parser.add_argument("--config", required=True)
     parser.add_argument("--checkpoint", default="none",
                         help="Path to SSL checkpoint .pt, or 'none' to use raw HF pretrained weights")
-    # train/val data: compact_atlas_25k; test data: compact_atlas_eval_sets (set1..setN)
+    # train/val data: atlas_data/scale_25k; test data: compact_atlas_eval_sets (set1..setN)
     DEFAULT_TRAIN_PATH = str(Path("/scratch") / os.environ.get("USER", "user") /
-                             "LFP2Vec/repo/blind_localization/data/atlas_data/compact_atlas_25k")
+                             "${DATA_DIR}/atlas_data/scale_25k")
     DEFAULT_TEST_PATH  = str(Path("/scratch") / os.environ.get("USER", "user") /
-                             "LFP2Vec/repo/blind_localization/data/atlas_data/compact_atlas_eval_sets")
+                             "${DATA_DIR}/atlas_data/compact_atlas_eval_sets")
     parser.add_argument("--train_data_path", type=str, default=DEFAULT_TRAIN_PATH,
-                        help="compact_atlas_25k root (has train/ and val/ subdirs)")
+                        help="atlas_data/scale_25k root (has train/ and val/ subdirs)")
     parser.add_argument("--test_data_path", type=str, default=DEFAULT_TEST_PATH,
                         help="compact_atlas_eval_sets root (has set1..setN subdirs with test/)")
     parser.add_argument("--compact_data_path", type=str, default="",
@@ -415,7 +414,7 @@ def main():
     # Init wandb
     if wandb is not None:
         wandb.init(
-            project=os.environ.get("WANDB_PROJECT", "lfp2vec_training"),
+            project=os.environ.get("WANDB_PROJECT", os.path.expandvars("${WANDB_PROJECT}")),
             entity=os.environ.get("WANDB_ENTITY", None),
             group=f"eval_{args.backbone}",
             name=f"eval_{args.backbone}_{args.mode}",
@@ -438,7 +437,7 @@ def main():
             f"val_loss={ckpt.get('val_loss', '?')}")
 
     # Load data
-    from blind_localization.data.lazyloader_dataset import CompactDataset
+    from data.lazyloader_dataset import CompactDataset
 
     # Resolve number of classes from metadata.
     # Prefer fine_id_to_acr (leaf-level classes shared across all splits) → 116 classes.
@@ -472,7 +471,7 @@ def main():
 
     # Test sets: two layouts supported:
     #   (A) compact_atlas_eval_sets/set1..setN  — each subdir has a test/ subdir
-    #   (B) compact_atlas_lp_eval/test_fold1..N — each subdir IS a CompactDataset (has compact_index.pkl)
+    #   (B) atlas_data/eval/test_fold1..N — each subdir IS a CompactDataset (has compact_index.pkl)
     def _is_compact_dataset(p):
         return (p / "compact_index.pkl").is_file()
 

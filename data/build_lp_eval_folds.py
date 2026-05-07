@@ -1,10 +1,10 @@
-"""Split compact_atlas_lp_eval/test/ (500K) into 5 stratified test folds (~100K each).
+"""Split atlas_data/eval/test/ (500K) into 5 stratified test folds (~100K each).
 
 Run AFTER build_atlas_dataset.py --from-index has built train/val/test.
 
 Usage:
-    python3 Lfp2vec_benchmarks/scripts/build_lp_eval_folds.py \
-        --base-dir blind_localization/data/atlas_data/compact_atlas_lp_eval \
+    python3 scripts/build_lp_eval_folds.py \
+        --base-dir ${DATA_DIR}/atlas_data/eval \
         --seed 42
 
 Output:
@@ -124,8 +124,8 @@ def save_fold(samples, out_dir, fold_name):
 def main():
     parser = argparse.ArgumentParser(description="5-fold split of 500K test into 5×100K folds")
     parser.add_argument('--base-dir',
-                        default='blind_localization/data/atlas_data/compact_atlas_lp_eval',
-                        help='Root dir of compact_atlas_lp_eval (contains train/ val/ test/)')
+                        default=os.path.expandvars('${DATA_DIR}/atlas_data/eval'),
+                        help='Root dir of atlas_data/eval (contains train/ val/ test/)')
     parser.add_argument('--seed', type=int, default=42)
     args = parser.parse_args()
 

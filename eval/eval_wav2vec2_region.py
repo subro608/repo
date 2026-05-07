@@ -19,7 +19,7 @@ Modes:
 Usage:
     python eval_wav2vec2_region.py \
         --ssl_checkpoint ${CKPT_DIR}/ssl_resume_.../best_model \
-        --compact_data_path /path/to/compact_balanced_session_level \
+        --compact_data_path /path/to/atlas_data \
         --mode all --output_dir ${WORKSPACE}/results/wav2vec2_region
 """
 
@@ -56,8 +56,8 @@ except ImportError:
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-ALPHABRAIN_ROOT = PROJECT_ROOT.parent
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+REPO_ROOT_DIR = PROJECT_ROOT.parent
+sys.path.insert(0, str(REPO_ROOT_DIR))
 
 from utils.preprocessing import preprocess_batch
 
@@ -916,8 +916,8 @@ def main():
     if wandb is not None:
         run_prefix = "wav2vec2_baseline" if args.no_ssl else "wav2vec2_ssl"
         wandb.init(
-            project=os.environ.get("WANDB_PROJECT", "lfp2vec_training"),
-            entity=os.environ.get("WANDB_ENTITY", "${WANDB_ENTITY}"),
+            project=os.environ.get("WANDB_PROJECT", os.path.expandvars("${WANDB_PROJECT}")),
+            entity=os.environ.get("WANDB_ENTITY", os.path.expandvars("${WANDB_ENTITY}")),
             group="wav2vec2_region_decoding",
             name=f"{run_prefix}_{args.mode}",
             config=vars(args),
@@ -932,7 +932,7 @@ def main():
     checkpoint_label = "facebook/wav2vec2-base (no SSL)" if args.no_ssl else args.ssl_checkpoint
 
     # Load data
-    from blind_localization.data.lazyloader_dataset import CompactDataset
+    from data.lazyloader_dataset import CompactDataset
 
     # gpu_resample=True: keep data at native 1250 Hz; preprocess_batch() resamples on GPU.
     ds_kwargs = dict(include_labels=True, verbose=True, gpu_resample=True)

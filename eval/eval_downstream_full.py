@@ -44,18 +44,18 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from blind_localization.data.lazyloader_dataset import CompactDataset
+from data.lazyloader_dataset import CompactDataset
 from backbones import get_backbone
 from utils.preprocessing import preprocess_batch
 
 # ── Constants ──
-LP_EVAL_DIR = "${REPO_ROOT}/blind_localization/data/atlas_data/compact_atlas_lp_eval"
+LP_EVAL_DIR = os.path.expandvars("${REPO_ROOT}/${DATA_DIR}/atlas_data/eval")
 PROBE_DEPTH = 9
 AXIS_NAMES = ["AP", "DV", "ML"]
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-ANNOTATION_PATH = "${REPO_ROOT}/data/allen_ccf/annotation_25.nrrd"
-STRUCTURE_TREE_PATH = "${REPO_ROOT}/data/allen_ccf/structure_tree.json"
+ANNOTATION_PATH = os.path.expandvars("${REPO_ROOT}/data/allen_ccf/annotation_25.nrrd")
+STRUCTURE_TREE_PATH = os.path.expandvars("${REPO_ROOT}/data/allen_ccf/structure_tree.json")
 
 
 class AtlasLookup:

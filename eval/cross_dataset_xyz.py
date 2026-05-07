@@ -45,12 +45,14 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 BENCH_ROOT = os.path.dirname(SCRIPT_DIR)
 ALPHA_ROOT = os.path.dirname(BENCH_ROOT)
 sys.path.insert(0, BENCH_ROOT)
+sys.path.insert(0, os.path.join(BENCH_ROOT, "pretraining"))
+sys.path.insert(0, os.path.join(BENCH_ROOT, "finetune"))
 sys.path.insert(0, ALPHA_ROOT)
 
-from blind_localization.data.lazyloader_dataset import CompactDataset  # noqa: E402
+from data.lazyloader_dataset import CompactDataset  # noqa: E402
 from backbones import get_backbone  # noqa: E402
 from utils.preprocessing import preprocess_batch  # noqa: E402
-from scripts.finetune_xyz_gaussian import (  # noqa: E402
+from finetune_xyz_gaussian import (  # noqa: E402
     GaussianXYZHead, GaussianXYZFineTuneModel, detect_splits, make_dataloader,
 )
 

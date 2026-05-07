@@ -1,6 +1,6 @@
 # ============================================================
 # Wav2Vec2 — Probe-Distance Contrastive v2 (merged_probe_dist datasets)
-# HEBO v2 best trial 5ff32c0f (sc=0.236, val_loss=1.31)
+# HEBO v2 best trial <trial_id> (sc=0.236, val_loss=1.31)
 # 2D shank coords (horiz,vert µm) baked into dataset as shank_pos[2]
 # probe_batch: true  — within-probe batching via build_probe_groups()
 # ============================================================
@@ -22,7 +22,7 @@ distpred_lambda: 0.0
 xyz_lambda: 0.0
 
 # ============================================================
-# Best trial HPs (HEBO v2, trial 5ff32c0f, sc=0.2359, val_loss=1.3125)
+# Best trial HPs (HEBO v2, trial <trial_id>, sc=0.2359, val_loss=1.3125)
 # ============================================================
 lr_ssl: 1.2860719609314532e-05
 weight_decay: 0.00015299952112595388
@@ -57,5 +57,5 @@ max_embed_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

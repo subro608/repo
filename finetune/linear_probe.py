@@ -14,17 +14,17 @@ Additional flag:
 Usage:
   # Linear probing (SSL checkpoint)
   python run_finetune_classification.py --mode linear_probe \
-      --compact-data /path/to/compact_balanced_session_level \
+      --compact-data /path/to/atlas_data \
       --ssl-checkpoint /path/to/best_model
 
   # Full fine-tuning with all params unfrozen (SSL checkpoint)
   python run_finetune_classification.py --mode full_finetune --unfreeze-all \
-      --compact-data /path/to/compact_balanced_session_level \
+      --compact-data /path/to/atlas_data \
       --ssl-checkpoint /path/to/best_model
 
   # Supervised baseline (no SSL, pretrained wav2vec2-base)
   python run_finetune_classification.py --mode supervised_baseline \
-      --compact-data /path/to/compact_balanced_session_level
+      --compact-data /path/to/atlas_data
 """
 
 import argparse
@@ -64,20 +64,36 @@ except Exception:
     go = None
 
 # Project imports
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, _REPO_ROOT)
+sys.path.insert(0, os.path.join(_REPO_ROOT, "pretraining"))
 
-from blind_localization.data.lazyloader_dataset import CompactDataset  # noqa: E402
+from data.lazyloader_dataset import CompactDataset  # noqa: E402
 
-from wav2vec_incremental_multi_gpu import (  # noqa: E402
-    preprocess_batch_on_gpu,
-    gpu_resample,
-    zscore_per_sample,
-    REGION_ID_TO_NAME,
-)
+# Optional: reuse wav2vec2 GPU-resampling utilities from the SSL trainer.
+# In environments without torchaudio / wav2vec2 deps these import paths may
+# differ; provide no-op fallbacks so --help still works.
+try:
+    from train import (  # noqa: E402
+        preprocess_batch_on_gpu,
+        gpu_resample,
+        zscore_per_sample,
+        REGION_ID_TO_NAME,
+    )
+except Exception:  # pragma: no cover — defensive fallback
+    REGION_ID_TO_NAME = {}
+    def preprocess_batch_on_gpu(x): return x  # noqa: E704
+    def gpu_resample(x): return x             # noqa: E704
+    def zscore_per_sample(x, eps=1e-6): return x  # noqa: E704
 
-from wav2vec_incremental_multi_gpu_raytunessl import (  # noqa: E402
-    extract_embeddings_and_plot_pca,
-)
+# Optional PCA-on-embeddings visualizer (was bundled with the legacy Ray
+# Tune entrypoint that has been refactored out of this anon release). Stub
+# if missing — caller wraps in try/except already.
+try:
+    from train_ssl_benchmarks import extract_embeddings_and_plot_pca  # noqa: E402
+except Exception:  # pragma: no cover
+    def extract_embeddings_and_plot_pca(*args, **kwargs):  # noqa: E704
+        return None
 
 from transformers import (  # noqa: E402
     Wav2Vec2Config,
@@ -856,8 +872,8 @@ def parse_args() -> argparse.Namespace:
     # W&B
     p.add_argument("--wandb-run-name", type=str, default=None,
                     help="W&B run name (default: auto-generated)")
-    p.add_argument("--wandb-project", type=str, default="lfp2vec_training")
-    p.add_argument("--wandb-entity", type=str, default="${WANDB_ENTITY}")
+    p.add_argument("--wandb-project", type=str, default=os.path.expandvars("${WANDB_PROJECT}"))
+    p.add_argument("--wandb-entity", type=str, default=os.path.expandvars("${WANDB_ENTITY}"))
 
     # DataLoader
     p.add_argument("--num-workers", type=int, default=4)

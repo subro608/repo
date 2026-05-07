@@ -2,7 +2,7 @@
 # Wav2Vec2 5K — Probe-Distance Contrastive full training
 # Source trial: 80939da4  spatial_corr=0.5195  val_loss=3.1911
 # HEBO job: 4465337 (w2v2_5k_probe_dist_hebo) | 80 trials | 10 epochs
-# Dataset: compact_atlas_5k_probe_dist_v2 (within-probe channel distances)
+# Dataset: atlas_data/probe_dist_5k_v2 (within-probe channel distances)
 # Epochs: 200
 # ============================================================
 
@@ -23,7 +23,7 @@ distpred_lambda: 0.0
 xyz_lambda: 0.0
 
 # ============================================================
-# Best trial HPs (trial 80939da4, sc=0.5195, val_loss=3.1911)
+# Best trial HPs (trial <trial_id>, sc=0.5195, val_loss=3.1911)
 # ============================================================
 lr_ssl: 4.589004208365565e-05
 weight_decay: 0.0001533819752567854
@@ -54,5 +54,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

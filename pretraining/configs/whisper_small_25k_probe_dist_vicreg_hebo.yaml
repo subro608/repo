@@ -1,7 +1,7 @@
 # ============================================================
 # Whisper-small — Probe-Distance Contrastive SSL + VICReg tuning
-# Dataset: compact_atlas_merged_probe_dist_25k
-# All HPs frozen from best trial 36a3d6b9 (sc=0.359)
+# Dataset: atlas_data/probe_dist_25k
+# All HPs frozen from best trial <trial_id> (sc=0.359)
 # Only tuning: vicreg_var_coeff, vicreg_cov_coeff
 # Goal: add anti-collapse regularization to prevent cosine→1.0
 # ============================================================
@@ -22,7 +22,7 @@ dist_lambda: 1.0
 distpred_lambda: 0.0
 xyz_lambda: 0.0
 
-# Fixed from best trial 36a3d6b9
+# Fixed from best trial <trial_id>
 lr_ssl: 3.27e-05
 weight_decay: 0.00516
 warmup_steps: 800
@@ -69,7 +69,7 @@ tune_metric: spatial_corr
 tune_metric_mode: max
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}
 
 # ============================================================

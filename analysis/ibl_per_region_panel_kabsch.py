@@ -19,7 +19,7 @@ Rival preds: load pre-computed Kabsch-refined preds from
 
 Strict canonical 309 fids loaded from ibl/eval_v2/comparison/regression.
 
-Container: w2v2_cuda_cu128_ibl.sif (needs iblatlas).
+Container: ${CONTAINER} (needs iblatlas).
 """
 from __future__ import annotations
 
@@ -52,8 +52,8 @@ def _numpy_shim():
 _numpy_shim()
 
 # ── ibl primitives (kabsch + parse) ───────────────────────────────────
-PL_ROOT = "${IBL_DIR}"
-sys.path.insert(0, os.path.join(PL_ROOT, "Lfp2vec_benchmarks", "scripts"))
+PL_ROOT = os.path.expandvars("${IBL_DIR}")
+sys.path.insert(0, os.path.join(PL_ROOT, "scripts"))
 from recompute_refined_3d_metrics import (   # noqa: E402
     parse_pid_channel,
     channel_xy_onprobe,
@@ -63,16 +63,16 @@ from recompute_refined_3d_metrics import (   # noqa: E402
 
 # ── Paths ─────────────────────────────────────────────────────────────────
 SSL_DIRS = {
-    "75k":  "${IBL_DIR}/ray_results/eval_v2/models/"
-            "crossneg_75k_cd_s500_perchannel/predictions",
-    "240k": "${IBL_DIR}/ray_results/eval_v2/models/"
-            "crossneg_240k_cd_s500_perchannel/predictions",
+    "75k":  os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/models/"
+            "crossneg_75k_cd_s500_perchannel/predictions"),
+    "240k": os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/models/"
+            "crossneg_240k_cd_s500_perchannel/predictions"),
 }
-KAB_DIR = "${RESULTS_DIR}/Neurips_2026/kabsch_refined_ibl"
-STRICT_309_JSON = ("${IBL_DIR}/ray_results/eval_v2/comparison/"
-                   "regression/strict_309_fine_ids.json")
-DEFAULT_OUT = ("${RESULTS_DIR}/Neurips_2026/"
-               "per_region_rmse_scatter")
+KAB_DIR = os.path.expandvars("${RESULTS_DIR}/Neurips_2026/kabsch_refined_ibl")
+STRICT_309_JSON = (os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/comparison/"
+                   "regression/strict_309_fine_ids.json"))
+DEFAULT_OUT = (os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+               "per_region_rmse_scatter"))
 
 # 5 rivals (matches existing IBL panel layout: 5 panels + summary cell)
 RIVALS = [

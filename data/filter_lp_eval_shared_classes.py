@@ -1,9 +1,9 @@
-"""Filter compact_atlas_lp_eval to only keep samples from the 116 classes
+"""Filter atlas_data/eval to only keep samples from the 116 classes
 present in ALL THREE of train, val, and test.
 
 Usage:
-    python3 Lfp2vec_benchmarks/scripts/filter_lp_eval_shared_classes.py \
-        --base-dir blind_localization/data/atlas_data/compact_atlas_lp_eval \
+    python3 scripts/filter_lp_eval_shared_classes.py \
+        --base-dir ${DATA_DIR}/atlas_data/eval \
         [--dry-run]
 """
 
@@ -132,7 +132,7 @@ def filter_and_rewrite(split_dir, keep_ids, dry_run=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-dir",
-                        default="blind_localization/data/atlas_data/compact_atlas_lp_eval")
+                        default=os.path.expandvars("${DATA_DIR}/atlas_data/eval"))
     parser.add_argument("--dry-run", action="store_true",
                         help="Print what would happen without writing")
     args = parser.parse_args()

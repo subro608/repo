@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Run LFP2Vec inference on external LFP binary files (SpikeGLX / CellExplorer).
+Run inference on external LFP binary files (SpikeGLX / CellExplorer).
 
 Reads a raw .lfp binary (int16, channels-interleaved), chunks each channel
 into non-overlapping 3-second windows on the fly, extracts frozen embeddings
@@ -13,12 +13,12 @@ Outputs:
   - region_summary.csv: majority-vote region per channel
 
 Usage:
-    singularity exec --nv ${CONTAINER_DIR}/w2v2_cuda_cu128_ray.sif \\
-        python3 Lfp2vec_benchmarks/scripts/infer_external_lfp.py \\
-            --lfp ${MISHI_DIR}/5DAYS/TES_sResp_M05_20240729/TES_sResp_M05_20240729.lfp \\
-            --checkpoint ${RESULTS_DIR}/Neurips_2026/w2v2_1M_probe_dist_v2_matched/checkpoints/ssl_wav2vec2_best.pt \\
+    singularity exec --nv ${CONTAINER_DIR}/${CONTAINER} \\
+        python3 cross_species/external_lfp_inference.py \\
+            --lfp ${EXTERNAL_DATA_DIR}/<session>/<recording>.lfp \\
+            --checkpoint ${CKPT_DIR}/<run_id>/best_model.pt \\
             --n-channels 385 --lfp-sr 1250 \\
-            --output-dir ${RESULTS_DIR}/Neurips_2026/external_inference/mishi_20240729
+            --output-dir ${RESULTS_DIR}/external_inference/<session>
 """
 
 import argparse
@@ -41,8 +41,8 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-ALPHABRAIN_ROOT = PROJECT_ROOT.parent / "repo"
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+REPO_ROOT_DIR = PROJECT_ROOT.parent / "repo"
+sys.path.insert(0, str(REPO_ROOT_DIR))
 
 from backbones import get_backbone
 from utils.preprocessing import preprocess_batch
@@ -71,7 +71,7 @@ class LfpChunkDataset(Dataset):
             lfp_sr: sampling rate of LFP in Hz
             chunk_sec: chunk duration in seconds
             skip_last_channel: if True, drop last channel (sync/aux)
-            model_input_sr: target SR for model input (1250 Hz for LFP2Vec)
+            model_input_sr: target SR for model input (1250 Hz native)
         """
         self.lfp_path = lfp_path
         self.n_channels = n_channels
@@ -334,7 +334,7 @@ def run_inference(backbone, dataloader, device, probe=None, gauss_head=None,
 # ── Visualization ─────────────────────────────────────────────────────
 
 ALLEN_STRUCTURE_TREE = (
-    "${REPO_ROOT}/data/allen_ccf/structure_tree.json"
+    os.path.expandvars("${REPO_ROOT}/data/allen_ccf/structure_tree.json")
 )
 
 
@@ -480,7 +480,7 @@ def plot_stability(results, n_channels, n_chunks, label_map, output_dir):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Run LFP2Vec inference on external LFP binary files")
+        description="Run inference on external LFP binary files")
     parser.add_argument("--lfp", required=True, help="Path to .lfp binary file")
     parser.add_argument("--checkpoint", required=True,
                         help="Checkpoint path — either SSL ckpt (has 'config') "
@@ -508,14 +508,12 @@ def main():
     parser.add_argument("--output-dir", required=True,
                         help="Output directory for results")
     parser.add_argument("--metadata",
-                        default="${REPO_ROOT}/"
-                                "blind_localization/data/atlas_data/"
-                                "compact_atlas_lp_eval/metadata.pkl",
+                        default=os.path.expandvars(
+                            "${DATA_DIR}/atlas_data/eval/metadata.pkl"),
                         help="Path to lp_eval metadata.pkl for label mapping")
     parser.add_argument("--lp-eval-dir",
-                        default="${REPO_ROOT}/"
-                                "blind_localization/data/atlas_data/"
-                                "compact_atlas_lp_eval",
+                        default=os.path.expandvars(
+                            "${DATA_DIR}/atlas_data/eval"),
                         help="Path to lp_eval dataset for training probe")
     parser.add_argument("--max-channels", type=int, default=0,
                         help="Limit to first N channels (0=all, for quick test)")
@@ -646,7 +644,7 @@ def train_quick_probe(backbone, lp_eval_dir, hidden_dim, num_classes, device):
     handles resampling on GPU (avoids double-resampling).
     atlas_depth=9 gives 116-class labels matching lp_eval.
     """
-    from blind_localization.data.lazyloader_dataset import CompactDataset
+    from data.lazyloader_dataset import CompactDataset
 
     log("Loading lp_eval train split for probe training...")
     train_dir = os.path.join(lp_eval_dir, "train")

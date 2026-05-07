@@ -1,3 +1,4 @@
+import os
 """3-fold session-rotation KNN classification on Neuronexus 5-class labels.
 
 Loads SSL embeddings for one or more variants, applies a session-wise
@@ -178,8 +179,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--root",
-        default="${RESULTS_DIR}/Neurips_2026/"
-                "neuronexus_zero_shot_75k",
+        default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                "neuronexus_zero_shot_75k"),
         help="Root containing variant_<name>/embeddings.npz")
     ap.add_argument("--variants", nargs="+",
                     default=["distc_75k", "qv3_75k", "pdm_75k"])

@@ -28,8 +28,8 @@ from sklearn.metrics import balanced_accuracy_score, f1_score, classification_re
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-ALPHABRAIN_ROOT = PROJECT_ROOT.parent
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+REPO_ROOT_DIR = PROJECT_ROOT.parent
+sys.path.insert(0, str(REPO_ROOT_DIR))
 
 from backbones.whisper_distill_backbone import WhisperDistillBackbone
 from backbones.wav2vec2_backbone import Wav2Vec2Backbone
@@ -283,7 +283,7 @@ def main():
         f"hidden_dim={backbone.hidden_dim}")
 
     # Load data
-    from blind_localization.data.lazyloader_dataset import CompactDataset
+    from data.lazyloader_dataset import CompactDataset
 
     global NUM_CLASSES, REGION_ID_TO_NAME
 

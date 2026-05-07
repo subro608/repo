@@ -29,9 +29,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ALPHA_ROOT   = Path("${REPO_ROOT}")
-RESULTS_DIR  = Path("${RESULTS_DIR}/Neurips_2026")
-DATASET_DIR  = ALPHA_ROOT / "blind_localization/data/atlas_data/compact_atlas_lp_eval"
+ALPHA_ROOT   = Path(os.path.expandvars("${REPO_ROOT}"))
+RESULTS_DIR  = Path(os.path.expandvars("${RESULTS_DIR}/Neurips_2026"))
+DATASET_DIR  = ALPHA_ROOT / os.path.expandvars("${DATA_DIR}/atlas_data/eval")
 CHANNELS_CSV = ALPHA_ROOT / "data" / "channels.csv"
 
 VARIANTS = {

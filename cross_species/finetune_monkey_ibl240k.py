@@ -18,7 +18,7 @@ Usage (inside w2v2_cuda_cu128_np2.sif):
     python3 finetune_monkey_ibl240k.py \\
         --backbone-ckpt ${IBL_DIR}/ray_results/benchmarks/\\
 w2v2_v2_crossneg_240k_5020333/checkpoints/ssl_wav2vec2_best.pt \\
-        --config Lfp2vec_benchmarks/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml \\
+        --config pretraining/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml \\
         --output-dir ${RESULTS_DIR}/Neurips_2026/monkey_only_ibl240k_crossneg/
 """
 import argparse
@@ -157,13 +157,18 @@ def chunks_to_probe_info(chunks):
 
 # ── Backbone loader ──
 
-def build_backbone(ckpt_path, config_path, device):
-    log(f"Loading backbone ckpt: {ckpt_path}")
+def build_backbone(ckpt_path, config_path, device, rand_init=False):
+    if rand_init:
+        log("Loading backbone RAND-INIT (no ckpt)")
+    else:
+        log(f"Loading backbone ckpt: {ckpt_path}")
     with open(config_path) as f:
         cfg = yaml.safe_load(f)
     cfg["rand_init"] = True
     cfg["queue_size"] = 0
     backbone = Wav2Vec2Backbone(cfg).to(device)
+    if rand_init:
+        return backbone
 
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     if isinstance(ckpt, dict) and "backbone_state_dict" in ckpt:
@@ -241,7 +246,11 @@ def save_epoch_embeddings(path, emb, labels, probe_idx, split, epoch):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--backbone-ckpt", required=True)
+    p.add_argument("--backbone-ckpt", default="",
+                   help="Backbone ckpt; ignored when --rand-init.")
+    p.add_argument("--rand-init", action="store_true",
+                   help="Skip ckpt; build backbone from --config alone "
+                        "(random init, for from-scratch comparison).")
     p.add_argument("--config", default=os.path.join(
         BENCH_ROOT, "configs/wav2vec2_probe_dist_v2_embedonly_full.yaml"))
     p.add_argument("--monkey-dir", default="${MONKEY_DIR}")
@@ -252,6 +261,22 @@ def main():
     p.add_argument("--lr-head", type=float, default=1e-3)
     p.add_argument("--freeze-backbone", action="store_true",
                    help="Freeze all backbone params; train head only.")
+    p.add_argument("--unfreeze-top-k-layers", type=int, default=-1,
+                   help="If >=0, freeze EVERYTHING in backbone except the "
+                        "top-k transformer encoder layers + head (CNN, "
+                        "feature_projection, pos_conv, encoder.layer_norm "
+                        "all stay frozen even when k = num_layers). "
+                        "Backbone runs in eval() mode (dropout disabled in "
+                        "frozen path). -1 disables this branch entirely "
+                        "(full backbone unfrozen, train() mode). Ignored "
+                        "if --freeze-backbone is set.")
+    p.add_argument("--cnn-frozen", action="store_true",
+                   help="Freeze ONLY the CNN feature extractor and "
+                        "feature_projection; train all 12 transformer "
+                        "encoder layers + pos_conv + encoder.layer_norm "
+                        "+ head. Standard ft_gauss convention. Backbone "
+                        "stays in train() mode. Mutually exclusive with "
+                        "--freeze-backbone and --unfreeze-top-k-layers.")
     p.add_argument("--weight-decay", type=float, default=1e-4)
     p.add_argument("--label-smoothing", type=float, default=0.1)
     p.add_argument("--grad-clip", type=float, default=1.0)
@@ -359,15 +384,64 @@ def main():
     )
 
     # ── Model ──
-    backbone = build_backbone(args.backbone_ckpt, args.config, device)
+    if not args.rand_init and not args.backbone_ckpt:
+        raise SystemExit("--backbone-ckpt is required unless --rand-init.")
+    backbone = build_backbone(args.backbone_ckpt, args.config, device,
+                              rand_init=args.rand_init)
     head = nn.Linear(768, N_CLASSES).to(device)
     nn.init.xavier_uniform_(head.weight); nn.init.zeros_(head.bias)
+
+    n_modes = sum(int(x) for x in [
+        args.freeze_backbone,
+        args.unfreeze_top_k_layers >= 0,
+        args.cnn_frozen,
+    ])
+    if n_modes > 1:
+        raise SystemExit(
+            "Pass at most one of: --freeze-backbone, "
+            "--unfreeze-top-k-layers, --cnn-frozen."
+        )
 
     if args.freeze_backbone:
         for p_ in backbone.parameters():
             p_.requires_grad = False
         backbone.eval()
         log("Backbone FROZEN (requires_grad=False, eval mode)")
+    elif args.cnn_frozen:
+        n_cnn = 0
+        for name, p_ in backbone.named_parameters():
+            if "feature_extractor" in name or "feature_projection" in name:
+                p_.requires_grad = False
+                n_cnn += 1
+            else:
+                p_.requires_grad = True
+        log(f"Backbone CNN-FROZEN: feature_extractor + feature_projection "
+            f"frozen ({n_cnn} param tensors); all transformer layers + "
+            f"pos_conv + encoder.layer_norm trainable")
+    elif args.unfreeze_top_k_layers >= 0:
+        import re as _re
+        k = args.unfreeze_top_k_layers
+        # Discover total transformer layers from param names
+        layer_ids = set()
+        for name, _ in backbone.named_parameters():
+            m = _re.search(r"encoder\.layers\.(\d+)\.", name)
+            if m:
+                layer_ids.add(int(m.group(1)))
+        n_layers = (max(layer_ids) + 1) if layer_ids else 0
+        unfreeze_from = max(0, n_layers - k)  # inclusive lower bound
+        n_trainable_layers = 0
+        for name, p_ in backbone.named_parameters():
+            keep_grad = False
+            m = _re.search(r"encoder\.layers\.(\d+)\.", name)
+            if m and int(m.group(1)) >= unfreeze_from:
+                keep_grad = True
+            p_.requires_grad = keep_grad
+        n_trainable_layers = max(0, n_layers - unfreeze_from)
+        log(f"Backbone PARTIAL: total_layers={n_layers}, "
+            f"unfreeze_top_k={k} → trainable layers "
+            f"[{unfreeze_from}..{n_layers - 1}] "
+            f"({n_trainable_layers} layers); CNN/feature_projection/"
+            f"pos_conv/layer_norm all FROZEN")
 
     n_bb = sum(p.numel() for p in backbone.parameters() if p.requires_grad)
     n_head = sum(p.numel() for p in head.parameters())
@@ -378,10 +452,12 @@ def main():
          "weight_decay": args.weight_decay},
     ]
     if not args.freeze_backbone:
-        param_groups.insert(0, {
-            "params": backbone.parameters(), "lr": args.lr_backbone,
-            "weight_decay": args.weight_decay,
-        })
+        bb_trainable = [p_ for p_ in backbone.parameters() if p_.requires_grad]
+        if len(bb_trainable) > 0:
+            param_groups.insert(0, {
+                "params": bb_trainable, "lr": args.lr_backbone,
+                "weight_decay": args.weight_decay,
+            })
     opt = torch.optim.AdamW(param_groups)
     total_steps = len(train_loader) * args.epochs
     warmup_steps = max(50, total_steps // 20)
@@ -411,10 +487,15 @@ def main():
     # Canonical "best" for in-script final eval = lowest val_loss.
     best_path = ckpt_paths["val_loss"]
 
+    partial_unfreeze = (
+        not args.freeze_backbone and not args.cnn_frozen
+        and args.unfreeze_top_k_layers >= 0
+    )
     for epoch in range(args.epochs):
-        if args.freeze_backbone:
+        if args.freeze_backbone or partial_unfreeze:
             backbone.eval()
         else:
+            # full FT or cnn_frozen: backbone in train() mode (dropout on)
             backbone.train()
         head.train()
         t0 = time.time()

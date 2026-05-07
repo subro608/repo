@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Project Subject B monkey XYZ predictions (mouse CCF µm) into Allen atlas regions.
 
@@ -23,11 +24,11 @@ from pathlib import Path
 import nrrd
 import numpy as np
 
-ALPHA_ROOT = "${REPO_ROOT}"
+ALPHA_ROOT = os.path.expandvars("${REPO_ROOT}")
 ANN = f"{ALPHA_ROOT}/data/allen_ccf/annotation_25.nrrd"
 TREE = f"{ALPHA_ROOT}/data/allen_ccf/structure_tree.json"
-PRED = f"${RESULTS_DIR}/Neurips_2026/monkey_subjectB_zero_shot_75k/xyz_predictions.npz"
-OUT = f"${RESULTS_DIR}/Neurips_2026/monkey_subjectB_zero_shot_75k/xyz_to_atlas.json"
+PRED = os.path.expandvars("${RESULTS_DIR}/Neurips_2026/monkey_subjectB_zero_shot_75k/xyz_predictions.npz")
+OUT = os.path.expandvars("${RESULTS_DIR}/Neurips_2026/monkey_subjectB_zero_shot_75k/xyz_to_atlas.json")
 
 # Frontal cortical areas of interest (mouse). MOs = secondary motor = FEF/area-8 homolog.
 FRONTAL_BUCKETS = ["MOs", "MOp", "FRP", "ACA", "ORB", "PL", "ILA", "AI"]

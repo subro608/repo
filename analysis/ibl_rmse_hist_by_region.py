@@ -21,10 +21,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-DEFAULT_JSON = ("${RESULTS_DIR}/Neurips_2026/"
-                "per_region_rmse_scatter/per_region_rmse_scatter_75k_ibl_v2.json")
-DEFAULT_OUT_DIR = ("${RESULTS_DIR}/Neurips_2026/"
-                   "per_region_rmse_scatter")
+DEFAULT_JSON = (os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                "per_region_rmse_scatter/per_region_rmse_scatter_75k_ibl_v2.json"))
+DEFAULT_OUT_DIR = (os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                   "per_region_rmse_scatter"))
 
 PLOT_ORDER = ["ssl_cd_s500_75k", "anynet", "vit",
               "histgbm_band", "knn_pca_psd", "knn_band"]

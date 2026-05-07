@@ -1,6 +1,6 @@
 # ============================================================
 # Whisper-Small — Probe-Distance Contrastive (extracols datasets)
-# Same HPs as whisper_small_5k_probe_dist_best (trial 3317e8a0, sc=0.3536)
+# Same HPs as whisper_small_5k_probe_dist_best (trial <trial_id>, sc=0.3536)
 # probe_batch: true  — within-probe batching via build_probe_groups()
 # channels_csv       — 2D shank coords (horiz,vert µm), no CCF coords
 # ============================================================
@@ -22,7 +22,7 @@ distpred_lambda: 0.0
 xyz_lambda: 0.0
 
 # ============================================================
-# Best trial HPs (trial 3317e8a0, sc=0.3536, val_loss=1.6828)
+# Best trial HPs (trial <trial_id>, sc=0.3536, val_loss=1.6828)
 # ============================================================
 lr_ssl: 0.00010751927067543252
 weight_decay: 0.0006462145995412895
@@ -58,5 +58,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

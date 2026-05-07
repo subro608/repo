@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build compact_atlas_5k_probe_dist dataset.
+"""Build atlas_data/probe_dist_5k dataset.
 
 SSL technique: probe-distance contrastive learning.
   - Each dataset item is a GROUP of K channels recorded simultaneously from
@@ -19,21 +19,21 @@ Dataset item format (one item = one group):
       'dist_matrix':np.float32[K, K]     — |depth_i - depth_j| µm (pre-computed)
       'ccf_coords': np.float32[K, 3]     — (ap, dv, lr) µm, linear probing only
       'labels':     list[dict|None]      — atlas label for seed channel only; None for siblings
-                                           (siblings weren't in compact_atlas_5k)
+                                           (siblings weren't in atlas_data/scale_5k)
       'meta_strs':  list[str]            — real meta for seed; "{s}_{t}_{p}_{e}_unknown" for siblings
     }
 
-Built from compact_atlas_5k:
-  - 5K groups per split (one group per compact_atlas_5k sample)
-  - 105 depth-9 atlas classes inherited from compact_atlas_5k
-  - Train/val/test session splits inherited from compact_atlas_5k
-  - Each group contains the compact_atlas_5k channel + all sibling channels
+Built from atlas_data/scale_5k:
+  - 5K groups per split (one group per atlas_data/scale_5k sample)
+  - 105 depth-9 atlas classes inherited from atlas_data/scale_5k
+  - Train/val/test session splits inherited from atlas_data/scale_5k
+  - Each group contains the atlas_data/scale_5k channel + all sibling channels
     from the same probe+time_window in the raw pickle, up to MAX_CHANNELS total
 
 Errors are raised immediately — no silent fallbacks.
 
 Usage:
-    singularity exec ${CONTAINER_DIR}/w2v2_cuda_cu128.sif \\
+    singularity exec ${CONTAINER_DIR}/${CONTAINER} \\
         python3 script/build_probe_dist_5k.py
 """
 
@@ -50,8 +50,8 @@ import pandas as pd
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
-SRC_DIR      = "blind_localization/data/atlas_data/compact_atlas_5k"
-DST_DIR      = "blind_localization/data/atlas_data/compact_atlas_5k_probe_dist"
+SRC_DIR      = os.path.expandvars("${DATA_DIR}/atlas_data/scale_5k")
+DST_DIR      = os.path.expandvars("${DATA_DIR}/atlas_data/probe_dist_5k")
 RAW_DIR      = "data/Allen_w2v2/Allen"
 CHANNELS_CSV = "data/channels.csv"
 MAX_CHANNELS = 32   # max channels per group (subsample if probe has more)
@@ -101,11 +101,11 @@ def index_probe(pickle_path, needed_twins):
 
 
 # ---------------------------------------------------------------------------
-# Build one group from a compact_atlas_5k sample + its probe siblings
+# Build one group from a atlas_data/scale_5k sample + its probe siblings
 # ---------------------------------------------------------------------------
 def build_group(seed_sample, t_win, probe_index, ch_lookup, max_channels):
     """
-    seed_sample: one compact_atlas_5k tuple (signal, meta_str, label, coords)
+    seed_sample: one atlas_data/scale_5k tuple (signal, meta_str, label, coords)
     Returns a group dict with all simultaneous channels from same probe+time_window.
     Raises on any missing electrode or metadata issue.
     """
@@ -211,7 +211,7 @@ def process_split(split, ch_lookup):
     dst = os.path.join(DST_DIR, split)
     os.makedirs(dst, exist_ok=True)
 
-    # Load all compact_atlas_5k samples
+    # Load all atlas_data/scale_5k samples
     samples = []
     for fp in sorted(glob.glob(os.path.join(src, "samples_*.pkl"))):
         samples.extend(pickle.load(open(fp, "rb")))
@@ -271,7 +271,7 @@ def process_split(split, ch_lookup):
     print(f"  channels per group: min={min(ksizes)}, max={max(ksizes)}, "
           f"mean={np.mean(ksizes):.1f}")
 
-    # Verify 105 classes (inherited from compact_atlas_5k)
+    # Verify 105 classes (inherited from atlas_data/scale_5k)
     classes = set()
     for g in groups:
         for lbl in g["labels"]:

@@ -1,6 +1,6 @@
 # ============================================================
 # Wav2Vec2 — Probe-Distance Contrastive scaling runs (25k/75k/240k/1M)
-# Same HPs as wav2vec2_5k_probe_dist_best (trial 80939da4, sc=0.5195)
+# Same HPs as wav2vec2_5k_probe_dist_best (trial <trial_id>, sc=0.5195)
 # probe_batch: false — regular datasets lack probe_groups.pkl;
 #   dist_loss uses 3D CCF coords from sample[3] of compact_atlas datasets
 # ============================================================
@@ -22,7 +22,7 @@ distpred_lambda: 0.0
 xyz_lambda: 0.0
 
 # ============================================================
-# Best trial HPs (trial 80939da4, sc=0.5195, val_loss=3.1911)
+# Best trial HPs (trial <trial_id>, sc=0.5195, val_loss=3.1911)
 # ============================================================
 lr_ssl: 4.589004208365565e-05
 weight_decay: 0.0001533819752567854
@@ -53,5 +53,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

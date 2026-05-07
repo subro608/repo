@@ -11,7 +11,7 @@ Metrics: Euclidean error (µm), R² per axis, per-region error.
 
 Usage:
     python eval_whisper_xyz.py \
-        --compact_data_path /path/to/compact_atlas_25k \
+        --compact_data_path /path/to/atlas_data/scale_25k \
         --ssl_checkpoint /path/to/checkpoint.pt \
         --backbone whisper_distill \
         --mode linear mlp finetune full_finetune \
@@ -39,8 +39,8 @@ import matplotlib.pyplot as plt
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-ALPHABRAIN_ROOT = PROJECT_ROOT.parent
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+REPO_ROOT_DIR = PROJECT_ROOT.parent
+sys.path.insert(0, str(REPO_ROOT_DIR))
 
 from backbones.whisper_backbone import WhisperBackbone
 from backbones.whisper_distill_backbone import WhisperDistillBackbone
@@ -557,7 +557,7 @@ def main():
     if wandb is not None:
         ckpt_name = Path(args.ssl_checkpoint).parent.parent.name if args.ssl_checkpoint else "pretrained"
         wandb.init(
-            project=os.environ.get("WANDB_PROJECT", "lfp2vec_training"),
+            project=os.environ.get("WANDB_PROJECT", os.path.expandvars("${WANDB_PROJECT}")),
             entity=os.environ.get("WANDB_ENTITY", None),
             name=f"xyz_{ckpt_name}_{'_'.join(run_modes)}_{args.backbone}",
             config=vars(args),
@@ -565,7 +565,7 @@ def main():
         )
 
     # ---- Load dataset ---- #
-    from blind_localization.data.lazyloader_dataset import CompactDataset
+    from data.lazyloader_dataset import CompactDataset
 
     ds_kwargs = dict(
         include_labels=True,

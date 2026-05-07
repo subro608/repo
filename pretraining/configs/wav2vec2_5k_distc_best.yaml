@@ -1,7 +1,7 @@
 # ============================================================
 # Wav2Vec2 5K — Distance Contrastive full training (best Ray Tune trial)
 # Source trial: 641a8882  spatial_corr=0.3956 (rank #1 in w2v2_5k_distc_hebo)
-# Previous trial 916f1af0 had spatial_corr=0.3321 — was rank #6
+# Previous trial <trial_id> had spatial_corr=0.3321 — was rank #6
 # Epochs: 200 (full training with best HPs from w2v2_5k_distc_hebo)
 # ============================================================
 
@@ -22,7 +22,7 @@ distpred_lambda: 0.0
 xyz_lambda: 0.0
 
 # ============================================================
-# Best trial HPs (trial 641a8882, spatial_corr=0.3956)
+# Best trial HPs (trial <trial_id>, spatial_corr=0.3956)
 # ============================================================
 lr_ssl: 3.507395392942284e-05
 weight_decay: 0.00018763528266166313
@@ -53,5 +53,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

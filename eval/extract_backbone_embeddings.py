@@ -1,3 +1,4 @@
+import os
 """Extract and save backbone embeddings to .npz files (no plotting).
 
 Run this via sbatch, then use plot_embeddings_from_npz.py --embeddings_dir
@@ -25,12 +26,12 @@ from backbones.whisper_distill_backbone import WhisperDistillBackbone
 from backbones.wav2vec2_backbone import Wav2Vec2Backbone
 from backbones.wavlm_backbone import WavLMBackbone
 from backbones.data2vec_backbone import Data2VecBackbone
-from blind_localization.data.lazyloader_dataset import CompactDataset
+from data.lazyloader_dataset import CompactDataset
 
-RESULTS_BASE = Path("${RESULTS_DIR}/benchmarks")
+RESULTS_BASE = Path(os.path.expandvars("${RESULTS_DIR}/benchmarks"))
 
-DATA_5K  = ALPHA_ROOT / "blind_localization/data/atlas_data/compact_atlas_5k"
-DATA_25K = ALPHA_ROOT / "blind_localization/data/atlas_data/compact_atlas_25k"
+DATA_5K  = ALPHA_ROOT / os.path.expandvars("${DATA_DIR}/atlas_data/scale_5k")
+DATA_25K = ALPHA_ROOT / os.path.expandvars("${DATA_DIR}/atlas_data/scale_25k")
 
 CONFIGS_PRETRAINED = {
     "5K": {

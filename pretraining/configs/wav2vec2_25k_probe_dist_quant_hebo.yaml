@@ -1,6 +1,6 @@
 # ============================================================
 # Wav2Vec2 — Quantizer + Probe-Distance Contrastive (joint)
-# Dataset: compact_atlas_merged_probe_dist_25k
+# Dataset: atlas_data/probe_dist_25k
 #   - 25K samples/split, 2D shank coords baked in at sample[3]
 # HP search: HEBO — 80 trials, 1 GPU (sequential), 10 epochs
 #
@@ -72,7 +72,7 @@ tune_metric: combined_score
 tune_metric_mode: max
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}
 
 # ============================================================

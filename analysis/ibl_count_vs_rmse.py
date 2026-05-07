@@ -8,7 +8,7 @@ Same 6 models, same posthoc, same 309 strict canonical fids, ≥5-sample
 filter — just a different layout to expose the count→RMSE relationship.
 
 Usage (no GPU; CPU container):
-  singularity exec ${CONTAINER_DIR}/w2v2_cuda_cu128.sif \
+  singularity exec ${CONTAINER_DIR}/${CONTAINER} \
     python3 plot_count_vs_rmse_ibl_v2.py
 """
 import argparse
@@ -21,10 +21,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-DEFAULT_JSON = ("${RESULTS_DIR}/Neurips_2026/"
-                "per_region_rmse_scatter/per_region_rmse_scatter_75k_ibl_v2.json")
-DEFAULT_OUT_DIR = ("${RESULTS_DIR}/Neurips_2026/"
-                   "per_region_rmse_scatter")
+DEFAULT_JSON = (os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                "per_region_rmse_scatter/per_region_rmse_scatter_75k_ibl_v2.json"))
+DEFAULT_OUT_DIR = (os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                   "per_region_rmse_scatter"))
 
 MODEL_COLORS = {
     "ssl_cd_s500_75k": "#882255",

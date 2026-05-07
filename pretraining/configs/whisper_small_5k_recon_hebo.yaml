@@ -4,7 +4,7 @@
 #   masked mel → student encoder → linear decoder
 #   → MSE vs conv features (stop-grad, unmasked mel)
 # + VICReg anti-collapse (var + cov coefficients tuned by HEBO)
-# Dataset: Allen compact_atlas_5k
+# Dataset: Allen atlas_data/scale_5k
 # Metric: val_loss (min) | 60 HEBO trials | 10 epochs/trial
 # ============================================================
 
@@ -55,7 +55,7 @@ tune_metric: val_loss
 tune_metric_mode: min
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}
 
 # ============================================================

@@ -1,6 +1,6 @@
 # ============================================================
 # Wav2Vec2 — Probe-Distance Contrastive v2 — EMBEDDING REGENERATION
-# Same HPs as wav2vec2_extracols_probe_dist_v2.yaml (HEBO v2, trial 5ff32c0f)
+# Same HPs as wav2vec2_extracols_probe_dist_v2.yaml (HEBO v2, trial <trial_id>)
 # Trains from scratch on 5k/25k but uses 240k val for embedding extraction.
 # No checkpoints, no probes — only embeddings saved every 5 epochs.
 # ============================================================
@@ -21,7 +21,7 @@ dist_lambda: 1.0
 distpred_lambda: 0.0
 xyz_lambda: 0.0
 
-# Best trial HPs (HEBO v2, trial 5ff32c0f)
+# Best trial HPs (HEBO v2, trial <trial_id>)
 lr_ssl: 1.2860719609314532e-05
 weight_decay: 0.00015299952112595388
 hidden_dropout: 0.15708683758018124
@@ -55,5 +55,5 @@ detailed_logging: false
 save_checkpoints: false
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

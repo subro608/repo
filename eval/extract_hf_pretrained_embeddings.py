@@ -19,15 +19,15 @@ import torchaudio
 import yaml
 from torch.utils.data import DataLoader
 
-ALPHA_ROOT = "${REPO_ROOT}"
+ALPHA_ROOT = os.path.expandvars("${REPO_ROOT}")
 sys.path.insert(0, ALPHA_ROOT)
-sys.path.insert(0, os.path.join(ALPHA_ROOT, "Lfp2vec_benchmarks"))
+sys.path.insert(0, ALPHA_ROOT)
 
 # Backbones first (numpy shim ordering)
 from backbones import get_backbone  # noqa: E402
-from blind_localization.data.lazyloader_dataset import CompactDataset  # noqa: E402
+from data.lazyloader_dataset import CompactDataset  # noqa: E402
 
-LP_EVAL_DIR = f"{ALPHA_ROOT}/blind_localization/data/atlas_data/compact_atlas_lp_eval"
+LP_EVAL_DIR = f"{ALPHA_ROOT}/${DATA_DIR}/atlas_data/eval"
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
@@ -62,10 +62,10 @@ def extract(backbone, dl, needs_resample):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config",
-                    default=f"{ALPHA_ROOT}/Lfp2vec_benchmarks/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml")
+                    default=f"{ALPHA_ROOT}/pretraining/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml")
     ap.add_argument("--backbone", default="wav2vec2")
     ap.add_argument("--out_dir",
-                    default="${RESULTS_DIR}/Neurips_2026/w2v2_240k_probe_dist_v2_matched/hf_pretrained_embeddings")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/w2v2_240k_probe_dist_v2_matched/hf_pretrained_embeddings"))
     ap.add_argument("--batch_size", type=int, default=64)
     ap.add_argument("--num_workers", type=int, default=4)
     args = ap.parse_args()

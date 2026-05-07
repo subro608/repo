@@ -35,9 +35,9 @@ import torchaudio
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 BENCH_ROOT = SCRIPT_DIR.parent
-ALPHABRAIN_ROOT = BENCH_ROOT.parent
+REPO_ROOT_DIR = BENCH_ROOT.parent
 sys.path.insert(0, str(BENCH_ROOT))
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+sys.path.insert(0, str(REPO_ROOT_DIR))
 
 from backbones.wav2vec2_backbone import Wav2Vec2Backbone  # noqa: E402
 
@@ -49,21 +49,21 @@ from scripts.embed_predict_neuronexus import (  # noqa: E402
 
 PRESETS = {
     "ibl_chandist_s500_240k": {
-        "ssl_ckpt": ("${IBL_DIR}/ray_results/benchmarks/"
+        "ssl_ckpt": (os.path.expandvars("${IBL_DIR}/ray_results/benchmarks/"
                      "w2v2_v2_crossneg_240k_chandist_s500_clean_6896816/"
-                     "checkpoints/ssl_wav2vec2_best.pt"),
-        "probe_ckpt": ("${IBL_DIR}/ray_results/eval_v2/models/"
+                     "checkpoints/ssl_wav2vec2_best.pt")),
+        "probe_ckpt": (os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/models/"
                        "crossneg_240k_cd_s500_clean_perchannel/"
-                       "probes/regression_probes.pt"),
+                       "probes/regression_probes.pt")),
         "display": "IBL crossneg_240k chandist σ=500 (ibl gaussian probe)",
     },
     "ibl_chandist_s500_75k": {
-        "ssl_ckpt": ("${IBL_DIR}/ray_results/benchmarks/"
+        "ssl_ckpt": (os.path.expandvars("${IBL_DIR}/ray_results/benchmarks/"
                      "w2v2_v2_crossneg_75k_chandist_s500_5653103/"
-                     "checkpoints/ssl_wav2vec2_best_valloss.pt"),
-        "probe_ckpt": ("${IBL_DIR}/ray_results/eval_v2/models/"
+                     "checkpoints/ssl_wav2vec2_best_valloss.pt")),
+        "probe_ckpt": (os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/models/"
                        "crossneg_75k_cd_s500_perchannel/"
-                       "probes/regression_probes.pt"),
+                       "probes/regression_probes.pt")),
         "display": "IBL crossneg_75k chandist σ=500 (ibl gaussian probe)",
     },
 }
@@ -181,13 +181,13 @@ def main():
     ap.add_argument("--variant", default="ibl_chandist_s500_240k",
                     choices=list(PRESETS.keys()))
     ap.add_argument("--lfp-dir",
-                    default="${EXTERNAL_DATA_DIR}/region_decoding/data/Neuronexus/lfp")
+                    default=os.path.expandvars("${EXTERNAL_DATA_DIR}/region_decoding/data/Neuronexus/lfp"))
     ap.add_argument("--channel-map",
-                    default="${EXTERNAL_DATA_DIR}/region_decoding/data/Neuronexus/"
-                            "Neuronexus_chanMap.mat")
+                    default=os.path.expandvars("${EXTERNAL_DATA_DIR}/region_decoding/data/Neuronexus/"
+                            "Neuronexus_chanMap.mat"))
     ap.add_argument("--output-dir",
-                    default="${RESULTS_DIR}/Neurips_2026/"
-                            "neuronexus_zero_shot")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                            "neuronexus_zero_shot"))
     ap.add_argument("--batch-size", type=int, default=128)
     ap.add_argument("--sample-rate", type=int, default=1250)
     ap.add_argument("--skip-ssl", action="store_true",

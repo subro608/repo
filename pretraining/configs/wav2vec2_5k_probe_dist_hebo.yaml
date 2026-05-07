@@ -1,6 +1,6 @@
 # ============================================================
 # Wav2Vec2 — Probe-Distance Contrastive SSL (no InfoNCE, no xyz)
-# Dataset: compact_atlas_merged_probe_dist_5k
+# Dataset: atlas_data/probe_dist_5k
 #   - 5K samples per split, 2D shank coords via channels_csv
 # HP search: HEBO (heteroscedastic GP + Sobol seeding)
 # Loss: soft distance-weighted contrastive using 2D shank distance
@@ -58,7 +58,7 @@ tune_metric: spatial_corr
 tune_metric_mode: max
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}
 
 # ============================================================

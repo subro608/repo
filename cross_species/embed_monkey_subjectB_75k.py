@@ -328,31 +328,31 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--allen-ssl-ckpt",
-        default="${RESULTS_DIR}/Neurips_2026/"
-                "w2v2_75k_probe_dist_v2_matched/checkpoints/ssl_wav2vec2_best.pt")
+        default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                "w2v2_75k_probe_dist_v2_matched/checkpoints/ssl_wav2vec2_best.pt"))
     ap.add_argument(
         "--ibl-ssl-ckpt",
-        default="${IBL_DIR}/ray_results/benchmarks/"
-                "w2v2_v2_crossneg_75k_5020280/checkpoints/ssl_wav2vec2_best.pt")
+        default=os.path.expandvars("${IBL_DIR}/ray_results/benchmarks/"
+                "w2v2_v2_crossneg_75k_5020280/checkpoints/ssl_wav2vec2_best.pt"))
     ap.add_argument(
         "--allen-ftgauss-ckpt",
-        default="${RESULTS_DIR}/Neurips_2026/"
+        default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
                 "w2v2_75k_probe_dist_v2_matched/finetune_gaussian_fullft/"
-                "best_gaussian_xyz_model.pt")
+                "best_gaussian_xyz_model.pt"))
     ap.add_argument(
         "--ftgauss-config",
-        default="${REPO_ROOT}/"
-                "Lfp2vec_benchmarks/configs/"
-                "wav2vec2_probe_dist_v2_embedonly_full.yaml")
-    ap.add_argument("--monkey-dir", default="${MONKEY_DIR}")
+        default=os.path.expandvars("${REPO_ROOT}/"
+                "pretraining/configs/"
+                "wav2vec2_probe_dist_v2_embedonly_full.yaml"))
+    ap.add_argument("--monkey-dir", default=os.path.expandvars("${MONKEY_DIR}"))
     ap.add_argument("--samples-per-probe", type=int, default=6000)
     ap.add_argument("--monkey-sr", type=int, default=2500)
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument(
         "--annotation",
-        default="${REPO_ROOT}/"
-                "data/allen_ccf/annotation_25.nrrd")
+        default=os.path.expandvars("${REPO_ROOT}/"
+                "data/allen_ccf/annotation_25.nrrd"))
     ap.add_argument("--mesh-step", type=int, default=3)
     ap.add_argument("--output-dir", required=True)
     args = ap.parse_args()

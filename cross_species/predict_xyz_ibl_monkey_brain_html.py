@@ -430,30 +430,30 @@ def build_html(verts, faces, ibl_gt, ibl_pred, ibl_acr, ibl_coarse,
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ft-gauss-ckpt",
-                    default="${RESULTS_DIR}/Neurips_2026/"
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
                             "w2v2_240k_probe_dist_v2_matched/finetune_gaussian/"
-                            "best_gaussian_xyz_model.pt")
+                            "best_gaussian_xyz_model.pt"))
     ap.add_argument("--config",
-                    default="${REPO_ROOT}/"
-                            "Lfp2vec_benchmarks/configs/"
-                            "wav2vec2_probe_dist_v2_embedonly_full.yaml")
+                    default=os.path.expandvars("${REPO_ROOT}/"
+                            "pretraining/configs/"
+                            "wav2vec2_probe_dist_v2_embedonly_full.yaml"))
     ap.add_argument("--ibl-dir",
-                    default="${IBL_DIR}/data/ibl/"
-                            "subject_split_v2/eval_v2_100k/probe_val")
-    ap.add_argument("--monkey-dir", default="${MONKEY_DIR}")
+                    default=os.path.expandvars("${IBL_DIR}/data/ibl/"
+                            "subject_split_v2/eval_v2_100k/probe_val"))
+    ap.add_argument("--monkey-dir", default=os.path.expandvars("${MONKEY_DIR}"))
     ap.add_argument("--ibl-max-samples", type=int, default=5000)
     ap.add_argument("--monkey-samples-per-probe", type=int, default=500)
     ap.add_argument("--ibl-sr", type=int, default=1250)
     ap.add_argument("--monkey-sr", type=int, default=2500)
     ap.add_argument("--annotation",
-                    default="${REPO_ROOT}/"
-                            "data/allen_ccf/annotation_25.nrrd")
+                    default=os.path.expandvars("${REPO_ROOT}/"
+                            "data/allen_ccf/annotation_25.nrrd"))
     ap.add_argument("--structure-tree",
-                    default="${REPO_ROOT}/"
-                            "data/allen_ccf/structure_tree.json")
+                    default=os.path.expandvars("${REPO_ROOT}/"
+                            "data/allen_ccf/structure_tree.json"))
     ap.add_argument("--output-dir",
-                    default="${RESULTS_DIR}/Neurips_2026/"
-                            "xyz_pred_ibl_monkey_240k_pdmv2")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                            "xyz_pred_ibl_monkey_240k_pdmv2"))
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--mesh-step", type=int, default=3)
     ap.add_argument("--seed", type=int, default=42)

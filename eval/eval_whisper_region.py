@@ -20,7 +20,7 @@ Modes:
 
 Usage:
     python eval_whisper_region.py \
-        --compact_data_path /path/to/compact_balanced_session_level \
+        --compact_data_path /path/to/atlas_data \
         --mode all --output_dir /scratch/$USER/results/whisper_region
 """
 
@@ -51,8 +51,8 @@ import seaborn as sns
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-ALPHABRAIN_ROOT = PROJECT_ROOT.parent
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+REPO_ROOT_DIR = PROJECT_ROOT.parent
+sys.path.insert(0, str(REPO_ROOT_DIR))
 
 from backbones.whisper_backbone import WhisperBackbone
 from backbones.whisper_distill_backbone import WhisperDistillBackbone
@@ -1588,8 +1588,8 @@ def main():
     # Init wandb
     if wandb is not None:
         wandb.init(
-            project=os.environ.get("WANDB_PROJECT", "lfp2vec_training"),
-            entity=os.environ.get("WANDB_ENTITY", "${WANDB_ENTITY}"),
+            project=os.environ.get("WANDB_PROJECT", os.path.expandvars("${WANDB_PROJECT}")),
+            entity=os.environ.get("WANDB_ENTITY", os.path.expandvars("${WANDB_ENTITY}")),
             group="whisper_region_decoding",
             name=f"{args.backbone}_{args.mode}_{args.model_id.split('/')[-1]}"
                  + ("_ssl" if args.ssl_checkpoint else ""),
@@ -1644,7 +1644,7 @@ def main():
     _hidden_dim = backbone.hidden_dim  # save before potential del
 
     # Load data
-    from blind_localization.data.lazyloader_dataset import CompactDataset
+    from data.lazyloader_dataset import CompactDataset
 
     # gpu_resample=True: keep data at native 1250 Hz; preprocess_batch() resamples to 16 kHz on GPU.
     # Without this, CompactDataset CPU-resamples to 16 kHz AND preprocess_batch double-resamples.

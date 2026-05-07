@@ -44,6 +44,22 @@ from transformers.models.wav2vec2.modeling_wav2vec2 import _compute_mask_indices
 
 from backbones.base import BackboneBase
 
+# Loss functions are defined in pretraining/losses; backbones import & wrap.
+try:
+    from losses.dist_contrastive import dist_contrastive_loss as _dist_contrastive_loss
+    from losses.distpred import (
+        make_dist_pred_head as _make_dist_pred_head,
+        pairwise_dist_pred_loss as _pairwise_dist_pred_loss,
+    )
+    from losses.vicreg import vicreg_loss as _vicreg_loss
+except ImportError:  # pragma: no cover
+    from pretraining.losses.dist_contrastive import dist_contrastive_loss as _dist_contrastive_loss
+    from pretraining.losses.distpred import (
+        make_dist_pred_head as _make_dist_pred_head,
+        pairwise_dist_pred_loss as _pairwise_dist_pred_loss,
+    )
+    from pretraining.losses.vicreg import vicreg_loss as _vicreg_loss
+
 
 class ConvDecoder(nn.Module):
     """Lightweight 1D convolutional decoder (data2vec 2.0 style).
@@ -244,14 +260,7 @@ class WhisperDistillBackbone(BackboneBase):
 
         _distpred_active = self.distpred_lambda > 0 or self.distpred_lambda_raw > 0
         if _distpred_active:
-            D = self._hidden_dim
-            self.dist_pred_head = nn.Sequential(
-                nn.Linear(2 * D, 256),
-                nn.GELU(),
-                nn.Linear(256, 64),
-                nn.GELU(),
-                nn.Linear(64, 1),
-            )
+            self.dist_pred_head = _make_dist_pred_head(self._hidden_dim)
 
         # VICReg: variance + covariance regularization (Bardes et al. 2021).
         # Prevents collapse by enforcing diversity across embedding dimensions.
@@ -379,46 +388,20 @@ class WhisperDistillBackbone(BackboneBase):
         Returns:
             Scalar loss
         """
-        z = F.normalize(chunk_embeds, dim=-1)  # [B, D]
-        B = z.shape[0]
-        if B < 2:
-            return torch.tensor(0.0, device=z.device)
-
-        # Extend keys with memory queue (if enabled and has entries)
+        queue_z = None
+        queue_c = None
         if self.queue_size > 0 and int(self.queue_filled) > 0:
             filled = int(self.queue_filled)
-            queue_z = self.queue[:filled].to(z.dtype)       # [Q, D] detached buffer
-            queue_c = self.queue_coords[:filled].to(z.dtype)  # [Q, 3]
-            all_z = torch.cat([z, queue_z], dim=0)          # [B+Q, D]
-            all_c = torch.cat([coords.float(), queue_c], dim=0)  # [B+Q, 3]
-        else:
-            all_z = z
-            all_c = coords.float()
-
-        K = all_z.shape[0]  # B or B+Q
-
-        # Similarity: queries [B, D] vs keys [K, D] -> [B, K]
-        sim_matrix = z @ all_z.T / self.dist_temperature
-
-        # Mask self (diagonal in first B columns only)
-        diag_mask = torch.zeros(B, K, device=z.device, dtype=torch.bool)
-        diag_mask[:, :B] = torch.eye(B, device=z.device, dtype=torch.bool)
-        sim_matrix = sim_matrix.masked_fill(diag_mask, float("-inf"))
-
-        log_probs = F.log_softmax(sim_matrix, dim=-1)  # [B, K]
-
-        # Soft targets from spatial distances between queries and all keys
-        with torch.no_grad():
-            diff = coords.float().unsqueeze(1) - all_c.unsqueeze(0)  # [B, K, 3]
-            dist_sq = (diff ** 2).sum(dim=-1)  # [B, K]
-            soft_target = torch.exp(-dist_sq / (2.0 * self.dist_sigma ** 2))
-            soft_target.masked_fill_(diag_mask, 0.0)
-            row_sums = soft_target.sum(dim=-1, keepdim=True).clamp(min=1e-8)
-            soft_target = soft_target / row_sums  # [B, K]
-
-        log_probs = log_probs.masked_fill(diag_mask, 0.0)
-        loss = -(soft_target * log_probs).sum(dim=-1).mean()
-        return loss
+            queue_z = self.queue[:filled]
+            queue_c = self.queue_coords[:filled]
+        return _dist_contrastive_loss(
+            chunk_embeds=chunk_embeds,
+            coords=coords,
+            dist_temperature=self.dist_temperature,
+            dist_sigma=self.dist_sigma,
+            queue_z=queue_z,
+            queue_c=queue_c,
+        )
 
     def _compute_pairwise_dist_loss(
         self, chunk_embeds: torch.Tensor, coords: torch.Tensor,
@@ -435,30 +418,7 @@ class WhisperDistillBackbone(BackboneBase):
         Returns:
             Scalar MSE loss
         """
-        B = chunk_embeds.shape[0]
-        if B < 2:
-            return (chunk_embeds * 0.0).sum()  # differentiable zero
-
-        # Sample B random pairs (i, j) where i != j
-        idx_i = torch.randint(0, B, (B,), device=chunk_embeds.device)
-        idx_j = torch.randint(0, B - 1, (B,), device=chunk_embeds.device)
-        idx_j = idx_j + (idx_j >= idx_i).long()  # shift to avoid self-pairs
-
-        # Concatenate pair embeddings
-        z_i = chunk_embeds[idx_i]  # [B, D]
-        z_j = chunk_embeds[idx_j]  # [B, D]
-        pair_embeds = torch.cat([z_i, z_j], dim=-1)  # [B, 2*D]
-
-        # Predict distance
-        pred_dist = self.dist_pred_head(pair_embeds).squeeze(-1)  # [B]
-
-        # Target: log(1 + euclidean_distance)
-        with torch.no_grad():
-            coord_diff = coords[idx_i] - coords[idx_j]  # [B, 3]
-            euclidean_dist = torch.sqrt((coord_diff ** 2).sum(dim=-1) + 1e-8)
-            target_dist = torch.log1p(euclidean_dist)
-
-        return F.mse_loss(pred_dist, target_dist)
+        return _pairwise_dist_pred_loss(chunk_embeds, coords, self.dist_pred_head)
 
     @staticmethod
     def _compute_vicreg_loss(z: torch.Tensor, gamma: float = 1.0):
@@ -471,17 +431,7 @@ class WhisperDistillBackbone(BackboneBase):
         Returns:
             (var_loss, cov_loss) — both scalar tensors on same device as z
         """
-        N, D = z.shape
-        if N < 2:
-            zero = torch.tensor(0.0, device=z.device)
-            return zero, zero
-        z = z - z.mean(dim=0)
-        std = torch.sqrt(z.var(dim=0) + 1e-4)
-        var_loss = F.relu(gamma - std).mean()
-        cov = (z.T @ z) / (N - 1)
-        diag_mask = torch.eye(D, device=z.device, dtype=torch.bool)
-        cov_loss = cov.masked_fill(diag_mask, 0.0).pow(2).sum() / D
-        return var_loss, cov_loss
+        return _vicreg_loss(z, gamma=gamma)
 
     @torch.no_grad()
     def _compute_conv_targets(self, mel: torch.Tensor) -> torch.Tensor:

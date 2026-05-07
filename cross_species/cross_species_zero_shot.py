@@ -216,7 +216,7 @@ def main():
                     help="Path to shared_fine_ids_309.txt; restricts IBL labels to these")
     ap.add_argument("--ibl-max-samples", type=int, default=25000)
     ap.add_argument("--ibl-sr", type=int, default=1250)
-    ap.add_argument("--monkey-dir", default="${MONKEY_DIR}")
+    ap.add_argument("--monkey-dir", default=os.path.expandvars("${MONKEY_DIR}"))
     ap.add_argument("--monkey-samples-per-probe", type=int, default=2000)
     ap.add_argument("--monkey-sr", type=int, default=2500)
     ap.add_argument("--output-dir", required=True)

@@ -1,4 +1,4 @@
-"""Backbone registry for Lfp2vec multi-backbone benchmark."""
+"""Backbone registry for multi-backbone benchmark."""
 
 from backbones.base import BackboneBase
 from backbones.wav2vec2_backbone import Wav2Vec2Backbone

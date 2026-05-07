@@ -45,7 +45,7 @@ except Exception:
 # Project imports (your repo layout)
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from blind_localization.data.lazyloader_dataset import SessionDataset  # noqa: E402
+from data.lazyloader_dataset import SessionDataset  # noqa: E402
 
 
 # ------------------------- Fixed resampling config ------------------------- #

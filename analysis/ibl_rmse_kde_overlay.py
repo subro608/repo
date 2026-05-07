@@ -15,10 +15,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import gaussian_kde
 
-DEFAULT_JSON = ("${RESULTS_DIR}/Neurips_2026/"
-                "per_region_rmse_scatter/per_region_rmse_scatter_75k_ibl_v2.json")
-DEFAULT_OUT_DIR = ("${RESULTS_DIR}/Neurips_2026/"
-                   "per_region_rmse_scatter")
+DEFAULT_JSON = (os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                "per_region_rmse_scatter/per_region_rmse_scatter_75k_ibl_v2.json"))
+DEFAULT_OUT_DIR = (os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                   "per_region_rmse_scatter"))
 
 MODEL_COLORS = {
     "ssl_cd_s500_75k": "#882255",

@@ -70,5 +70,5 @@ probe_interval: 10
 max_probe_samples: 5000
 detailed_logging: true
 
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

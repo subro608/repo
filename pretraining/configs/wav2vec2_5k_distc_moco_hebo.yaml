@@ -1,6 +1,6 @@
 # ============================================================
 # Wav2Vec2 5K — Distance Contrastive + MoCo Queue (queue_size=512)
-# Dataset: Allen compact_atlas_5k
+# Dataset: Allen atlas_data/scale_5k
 # No checkpoints, no embeddings — per-epoch metrics CSV only
 # Metric: spatial_corr (max) | 50 HEBO trials | 10 epochs/trial
 # ============================================================
@@ -52,7 +52,7 @@ tune_metric: spatial_corr
 tune_metric_mode: max
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}
 
 # ============================================================

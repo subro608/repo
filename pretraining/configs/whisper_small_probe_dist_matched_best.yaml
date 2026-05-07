@@ -2,7 +2,7 @@
 # Whisper-Small — Probe-Distance Contrastive full training
 # Source trial: 36a3d6b9  spatial_corr=0.359  val_loss=1.135
 # HEBO job: 5912153 (ws25k_probe_dist_hebo_v2) | 25 trials | 10 epochs
-# Dataset: compact_atlas_merged_probe_dist_{SCALE}_matched (leakage-free)
+# Dataset: atlas_data/probe_dist_{SCALE}_matched (leakage-free)
 # Epochs: 200
 # ============================================================
 
@@ -23,7 +23,7 @@ distpred_lambda: 0.0
 xyz_lambda: 0.0
 
 # ============================================================
-# Best trial HPs (trial 36a3d6b9, sc=0.359, val_loss=1.135)
+# Best trial HPs (trial <trial_id>, sc=0.359, val_loss=1.135)
 # ============================================================
 lr_ssl: 3.270821373966564e-05
 weight_decay: 0.00516079395082999
@@ -59,5 +59,5 @@ max_embed_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

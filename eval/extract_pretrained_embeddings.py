@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 Forward-pass frozen HuggingFace pretrained models (whisper-base, wav2vec2-base)
@@ -24,16 +25,16 @@ import torchaudio
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
-sys.path.insert(0, str(REPO / "Lfp2vec_benchmarks"))
+sys.path.insert(0, str(REPO))
 
 # Backbones must be imported BEFORE lazyloader_dataset — the dataset's numpy shim
 # modifies sys.modules and conflicts with transformers imports that follow it.
 from backbones.whisper_backbone import WhisperBackbone
 from backbones.wav2vec2_backbone import Wav2Vec2Backbone
-from blind_localization.data.lazyloader_dataset import CompactDataset
+from data.lazyloader_dataset import CompactDataset
 
-RESULTS_BASE = Path("${RESULTS_DIR}/benchmarks")
-DATA_DIR     = REPO / "blind_localization/data/atlas_data/compact_atlas_5k"
+RESULTS_BASE = Path(os.path.expandvars("${RESULTS_DIR}/benchmarks"))
+DATA_DIR     = REPO / os.path.expandvars("${DATA_DIR}/atlas_data/scale_5k")
 BATCH_SIZE   = 32
 DEVICE       = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 

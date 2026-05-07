@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Build a small 5K atlas dataset from 75K for fast Ray Tune HP search.
 
-Subsamples 5K train / 5K val / 5K test from compact_atlas_75k,
+Subsamples 5K train / 5K val / 5K test from atlas_data/scale_75k,
 keeping only classes present in ALL 3 splits. Distributes samples
 as evenly as possible across shared classes.
 
 Usage (run inside container):
-    singularity exec ${CONTAINER_DIR}/w2v2_cuda_cu128_ray.sif \
+    singularity exec ${CONTAINER_DIR}/${CONTAINER} \
         python3 script/build_atlas_5k.py
 """
 
@@ -22,8 +22,8 @@ SEED = 42
 TARGET_PER_SPLIT = 5000
 SAMPLES_PER_FILE = 5000  # match 75K format
 
-SRC = "blind_localization/data/atlas_data/compact_atlas_75k"
-DST = "blind_localization/data/atlas_data/compact_atlas_5k"
+SRC = os.path.expandvars("${DATA_DIR}/atlas_data/scale_75k")
+DST = os.path.expandvars("${DATA_DIR}/atlas_data/scale_5k")
 
 
 def load_all_samples(split_dir):

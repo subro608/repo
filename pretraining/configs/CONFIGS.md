@@ -1,4 +1,4 @@
-# Lfp2vec_benchmarks — Config Reference
+# Config Reference
 
 All YAML configs live in `configs/`. Pattern: `{backbone}_{data}_{mode}_{purpose}.yaml`
 

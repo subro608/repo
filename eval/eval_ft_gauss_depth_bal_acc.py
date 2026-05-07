@@ -24,10 +24,11 @@ import numpy as np
 import nrrd
 from sklearn.metrics import balanced_accuracy_score
 
-ALPHA_ROOT = "${REPO_ROOT}"
-ANNOTATION_PATH = f"{ALPHA_ROOT}/data/allen_ccf/annotation_25.nrrd"
-STRUCTURE_TREE_PATH = f"{ALPHA_ROOT}/data/allen_ccf/structure_tree.json"
-LP_EVAL_DIR = f"{ALPHA_ROOT}/blind_localization/data/atlas_data/compact_atlas_lp_eval"
+REPO_ROOT = os.environ.get("REPO_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DATA_DIR = os.environ.get("DATA_DIR", os.path.join(REPO_ROOT, "data"))
+ANNOTATION_PATH = f"{DATA_DIR}/allen_ccf/annotation_25.nrrd"
+STRUCTURE_TREE_PATH = f"{DATA_DIR}/allen_ccf/structure_tree.json"
+LP_EVAL_DIR = f"{DATA_DIR}/atlas_data/eval"
 META_PATH = f"{LP_EVAL_DIR}/metadata.pkl"
 TRAIN_DIR = f"{LP_EVAL_DIR}/train"
 TEST_FOLDS = ["test_fold1", "test_fold2", "test_fold3", "test_fold4", "test_fold5"]

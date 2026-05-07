@@ -1,6 +1,6 @@
 # ============================================================
 # Wav2Vec2 — Quantizer Ablation Best Trial v2
-# Base: trial 695e958b (spatial_corr=0.1458)
+# Base: trial <trial_id> (spatial_corr=0.1458)
 # Change: contrastive_temperature 0.047 → 0.10 (fix NaN gradient explosion)
 # ============================================================
 
@@ -64,5 +64,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

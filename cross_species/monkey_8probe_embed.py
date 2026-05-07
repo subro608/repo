@@ -115,7 +115,7 @@ def embed_signals(backbone, signals, src_sr, device, batch_size=64):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", required=True)
-    ap.add_argument("--monkey-dir", default="${MONKEY_DIR}")
+    ap.add_argument("--monkey-dir", default=os.path.expandvars("${MONKEY_DIR}"))
     ap.add_argument("--samples-per-probe", type=int, default=2000)
     ap.add_argument("--monkey-sr", type=int, default=2500)
     ap.add_argument("--output-dir", required=True)

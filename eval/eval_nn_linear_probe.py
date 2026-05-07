@@ -37,9 +37,9 @@ from sklearn.metrics import balanced_accuracy_score, confusion_matrix
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 BENCH_ROOT = SCRIPT_DIR.parent
-ALPHABRAIN_ROOT = BENCH_ROOT.parent
+REPO_ROOT_DIR = BENCH_ROOT.parent
 sys.path.insert(0, str(BENCH_ROOT))
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+sys.path.insert(0, str(REPO_ROOT_DIR))
 
 from backbones.wav2vec2_backbone import Wav2Vec2Backbone  # noqa: E402
 
@@ -51,11 +51,11 @@ CLASS_NAMES = ["Cortex", "CA1", "CA2", "CA3", "DG"]  # repo convention: 0=Cortex
 NUM_CLASSES = 5
 
 DEFAULT_CKPT = (
-    "${IBL_DIR}/ray_results/benchmarks/"
+    os.path.expandvars("${IBL_DIR}/ray_results/benchmarks/"
     "w2v2_v2_crossneg_75k_chandist_s500_5653103/"
-    "checkpoints/ssl_wav2vec2_best_valloss.pt"
+    "checkpoints/ssl_wav2vec2_best_valloss.pt")
 )
-DEFAULT_LFP_DIR = "${EXTERNAL_DATA_DIR}/region_decoding/data/Neuronexus/lfp"
+DEFAULT_LFP_DIR = os.path.expandvars("${EXTERNAL_DATA_DIR}/region_decoding/data/Neuronexus/lfp")
 
 
 def log(msg):

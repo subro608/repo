@@ -49,7 +49,7 @@ tune_metric: spatial_corr
 tune_metric_mode: max
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}
 
 # ============================================================

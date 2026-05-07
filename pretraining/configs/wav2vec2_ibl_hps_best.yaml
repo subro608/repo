@@ -1,9 +1,9 @@
 # ============================================================
-# Wav2Vec2 — IBL best HPs (trial e882a48d) applied to Allen data
-# Source: IBL_BWM_raytune_LawrenceLu branch, wav2vec2_best.yaml
-# Purpose: test whether IBL HP regime (long masks, real quantizer,
+# Wav2Vec2 — IBL best HPs applied to Allen data.
+# Source: separate IBL HP-search run, best wav2vec2 trial.
+# Purpose: test whether the IBL HP regime (long masks, real quantizer,
 #          moderate LR) transfers to Allen 25k/75k.
-# Key differences from our ssl_v2 best (ce9462f0):
+# Key differences from the in-domain ssl_v2 best:
 #   - mask_time_length: 53 vs 17 (3x longer spans)
 #   - mask_time_prob:   0.41 vs 0.09 (4x more masking)
 #   - lr_ssl:           2.98e-4 vs 8.0e-4 (lower)
@@ -32,7 +32,7 @@ xyz_lambda: 0.0
 dist_lambda: 0.0
 distpred_lambda: 0.0
 
-# IBL best HPs (trial e882a48d)
+# IBL best HPs (trial <trial_id>)
 lr_ssl: 2.98e-4
 mask_time_prob: 0.4123
 mask_time_length: 53
@@ -61,5 +61,5 @@ max_probe_samples: 5000
 probe_interval: 10
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

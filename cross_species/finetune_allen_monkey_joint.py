@@ -3,7 +3,7 @@
 on a shared linear head; cross-subject test on Subject B.
 
 Label space (120 classes total):
-  0..115  = Allen CCF fine regions (compact_atlas_lp_eval, atlas_depth=9)
+  0..115  = Allen CCF fine regions (atlas_data/eval, atlas_depth=9)
   116..119 = monkey canonical classes (alphabetically sorted):
                 area_45, area_46, area_8, area_9|46
 
@@ -27,10 +27,10 @@ Subject B test probes (pair2 = different animal):
 Monkey sample budget = total Allen LP-eval train samples, divided equally
 across the 4 canonical monkey classes.
 
-Usage (inside w2v2_cuda_cu128_np2.sif):
+Usage (inside ${CONTAINER}):
     python3 finetune_allen_monkey_joint.py \\
         --backbone-ckpt /path/to/ssl_or_ft_gauss.pt \\
-        --config Lfp2vec_benchmarks/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml \\
+        --config pretraining/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml \\
         --output-dir ${RESULTS_DIR}/Neurips_2026/joint_allen_monkey/
 """
 import argparse
@@ -59,10 +59,10 @@ sys.path.insert(0, BENCH_ROOT)
 sys.path.insert(0, ALPHA_ROOT)
 
 from backbones.wav2vec2_backbone import Wav2Vec2Backbone  # noqa: E402
-from blind_localization.data.lazyloader_dataset import CompactDataset  # noqa: E402
+from data.lazyloader_dataset import CompactDataset  # noqa: E402
 
 LP_EVAL_DIR = os.path.join(
-    ALPHA_ROOT, "blind_localization/data/atlas_data/compact_atlas_lp_eval"
+    ALPHA_ROOT, os.path.expandvars("${DATA_DIR}/atlas_data/eval")
 )
 PROBE_DEPTH = 9
 N_ALLEN_CLASSES = 116
@@ -263,7 +263,7 @@ def main():
     p.add_argument("--backbone-ckpt", required=True)
     p.add_argument("--config", default=os.path.join(
         BENCH_ROOT, "configs/wav2vec2_probe_dist_v2_embedonly_full.yaml"))
-    p.add_argument("--monkey-dir", default="${MONKEY_DIR}")
+    p.add_argument("--monkey-dir", default=os.path.expandvars("${MONKEY_DIR}"))
     p.add_argument("--output-dir", required=True)
     p.add_argument("--epochs", type=int, default=30)
     p.add_argument("--batch-size", type=int, default=48)

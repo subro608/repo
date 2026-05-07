@@ -23,7 +23,7 @@ dist_lambda: 1.0
 distpred_lambda: 0.0
 xyz_lambda: 0.0
 
-# Best trial HPs (trial 641a8882, spatial_corr=0.3956)
+# Best trial HPs (trial <trial_id>, spatial_corr=0.3956)
 lr_ssl: 3.507395392942284e-05
 weight_decay: 0.00018763528266166313
 hidden_dropout: 0.057715921103954314
@@ -57,5 +57,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

@@ -1,7 +1,7 @@
 """Wav2Vec2 backbone — contrastive SSL with optional XYZ/dist_contrastive auxiliary loss.
 
 Wraps HuggingFace Wav2Vec2ForPreTraining with the contrastive masked
-prediction objective from the Lfp2vec paper. Optionally adds:
+prediction objective from the paper. Optionally adds:
   - XYZ coordinate prediction head (anti-collapse regularizer)
   - Soft distance-weighted contrastive loss (spatially ground embeddings)
   - Pairwise distance prediction loss
@@ -28,12 +28,30 @@ from transformers.models.wav2vec2.modeling_wav2vec2 import (
 
 from backbones.base import BackboneBase
 
+# Loss functions are defined in pretraining/losses; backbones import & wrap.
+try:
+    from losses.dist_contrastive import dist_contrastive_loss as _dist_contrastive_loss
+    from losses.distpred import (
+        make_dist_pred_head as _make_dist_pred_head,
+        pairwise_dist_pred_loss as _pairwise_dist_pred_loss,
+    )
+    from losses.infonce import bypass_contrastive_loss as _bypass_contrastive_loss
+    from losses.vicreg import vicreg_loss as _vicreg_loss
+except ImportError:  # pragma: no cover - depends on PYTHONPATH
+    from pretraining.losses.dist_contrastive import dist_contrastive_loss as _dist_contrastive_loss
+    from pretraining.losses.distpred import (
+        make_dist_pred_head as _make_dist_pred_head,
+        pairwise_dist_pred_loss as _pairwise_dist_pred_loss,
+    )
+    from pretraining.losses.infonce import bypass_contrastive_loss as _bypass_contrastive_loss
+    from pretraining.losses.vicreg import vicreg_loss as _vicreg_loss
+
 
 class Wav2Vec2Backbone(BackboneBase):
     """Wav2Vec2 backbone for SSL pretraining on LFP signals.
 
     Wraps HuggingFace Wav2Vec2ForPreTraining with the contrastive masked
-    prediction objective from the Lfp2vec paper.
+    prediction objective from the paper.
 
     Optional XYZ auxiliary loss forces spatially-grounded representations
     by predicting electrode CCF coordinates from mean-pooled embeddings.
@@ -150,14 +168,7 @@ class Wav2Vec2Backbone(BackboneBase):
         # Pairwise distance prediction loss (regression MLP)
         self.distpred_lambda = float(config.get("distpred_lambda", 0.0))
         if self.distpred_lambda > 0:
-            D = self._hidden_dim
-            self.dist_pred_head = nn.Sequential(
-                nn.Linear(2 * D, 256),
-                nn.GELU(),
-                nn.Linear(256, 64),
-                nn.GELU(),
-                nn.Linear(64, 1),
-            )
+            self.dist_pred_head = _make_dist_pred_head(self._hidden_dim)
 
         # VICReg: variance + covariance regularization (Bardes et al. 2021, arxiv:2105.04906)
         # Prevents representational collapse by enforcing diversity across embedding dimensions.
@@ -284,28 +295,8 @@ class Wav2Vec2Backbone(BackboneBase):
 
     @staticmethod
     def _compute_vicreg_loss(z: torch.Tensor, gamma: float = 1.0):
-        """VICReg variance + covariance regularization (Bardes et al. 2021).
-
-        Args:
-            z: [B, D] encoder embeddings (NOT l2-normalized)
-            gamma: target std per dimension (default 1.0)
-
-        Returns:
-            (var_loss, cov_loss) — both scalar tensors on same device as z
-        """
-        N, D = z.shape
-        if N < 2:
-            zero = torch.tensor(0.0, device=z.device)
-            return zero, zero
-        z = z - z.mean(dim=0)  # center
-        # Variance term: penalize dimensions where std < gamma
-        std = torch.sqrt(z.var(dim=0) + 1e-4)
-        var_loss = F.relu(gamma - std).mean()
-        # Covariance term: penalize off-diagonal entries of normalized covariance
-        cov = (z.T @ z) / (N - 1)  # [D, D]
-        diag_mask = torch.eye(D, device=z.device, dtype=torch.bool)
-        cov_loss = cov.masked_fill(diag_mask, 0.0).pow(2).sum() / D
-        return var_loss, cov_loss
+        """Delegates to ``pretraining.losses.vicreg.vicreg_loss``."""
+        return _vicreg_loss(z, gamma=gamma)
 
     @torch.no_grad()
     def _enqueue_and_dequeue(self, embeds: torch.Tensor, coords: torch.Tensor):
@@ -338,91 +329,39 @@ class Wav2Vec2Backbone(BackboneBase):
     def _compute_dist_contrastive_loss(
         self, chunk_embeds: torch.Tensor, coords: torch.Tensor,
     ) -> torch.Tensor:
-        """Soft distance-weighted contrastive loss on embeddings.
+        """Delegates to ``pretraining.losses.dist_contrastive_loss``.
 
-        Uses Gaussian kernel over pairwise Euclidean distances as soft targets.
-        Optionally extends negatives with MoCo memory queue if queue_size > 0.
+        Optionally extends negatives with the MoCo memory queue (when
+        ``queue_size > 0`` and the queue has entries).
         """
-        z = F.normalize(chunk_embeds, dim=-1)  # [B, D]
-        B = z.shape[0]
-        if B < 2:
-            return torch.tensor(0.0, device=z.device)
-
-        # Extend keys with memory queue (if enabled and has entries)
+        queue_z = None
+        queue_c = None
         if self.queue_size > 0 and int(self.queue_filled) > 0:
             filled = int(self.queue_filled)
-            queue_z = self.queue[:filled].to(z.dtype)
-            queue_c = self.queue_coords[:filled].to(z.dtype)
-            all_z = torch.cat([z, queue_z], dim=0)               # [B+Q, D]
-            all_c = torch.cat([coords.float(), queue_c], dim=0)  # [B+Q, 3]
-        else:
-            all_z = z
-            all_c = coords.float()
-
-        K = all_z.shape[0]
-
-        sim_matrix = z @ all_z.T / self.dist_temperature  # [B, K]
-        diag_mask = torch.zeros(B, K, device=z.device, dtype=torch.bool)
-        diag_mask[:, :B] = torch.eye(B, device=z.device, dtype=torch.bool)
-        sim_matrix = sim_matrix.masked_fill(diag_mask, float("-inf"))
-        log_probs = F.log_softmax(sim_matrix, dim=-1)  # [B, K]
-
-        with torch.no_grad():
-            diff = coords.float().unsqueeze(1) - all_c.unsqueeze(0)  # [B, K, 3]
-            dist_sq = (diff ** 2).sum(dim=-1)                         # [B, K]
-            soft_target = torch.exp(-dist_sq / (2.0 * self.dist_sigma ** 2))
-            soft_target.masked_fill_(diag_mask, 0.0)
-            row_sums = soft_target.sum(dim=-1, keepdim=True).clamp(min=1e-8)
-            soft_target = soft_target / row_sums  # [B, K]
-
-        log_probs = log_probs.masked_fill(diag_mask, 0.0)
-        loss = -(soft_target * log_probs).sum(dim=-1).mean()
-        return loss
+            queue_z = self.queue[:filled]
+            queue_c = self.queue_coords[:filled]
+        return _dist_contrastive_loss(
+            chunk_embeds=chunk_embeds,
+            coords=coords,
+            dist_temperature=self.dist_temperature,
+            dist_sigma=self.dist_sigma,
+            queue_z=queue_z,
+            queue_c=queue_c,
+        )
 
     def _compute_pairwise_dist_loss(
         self, chunk_embeds: torch.Tensor, coords: torch.Tensor,
     ) -> torch.Tensor:
-        """Pairwise distance prediction loss.
-
-        Samples B random pairs from the batch, concatenates their embeddings,
-        and regresses the log-scaled Euclidean distance between CCF coordinates.
-        """
-        B = chunk_embeds.shape[0]
-        if B < 2:
-            return (chunk_embeds * 0.0).sum()  # differentiable zero
-
-        # Sample B random pairs (i, j) where i != j
-        idx_i = torch.randint(0, B, (B,), device=chunk_embeds.device)
-        idx_j = torch.randint(0, B - 1, (B,), device=chunk_embeds.device)
-        idx_j = idx_j + (idx_j >= idx_i).long()  # shift to avoid self-pairs
-
-        # Concatenate pair embeddings
-        z_i = chunk_embeds[idx_i]  # [B, D]
-        z_j = chunk_embeds[idx_j]  # [B, D]
-        pair_embeds = torch.cat([z_i, z_j], dim=-1)  # [B, 2*D]
-
-        # Predict distance
-        pred_dist = self.dist_pred_head(pair_embeds).squeeze(-1)  # [B]
-
-        # Target: log(1 + euclidean_distance)
-        with torch.no_grad():
-            coord_diff = coords[idx_i] - coords[idx_j]  # [B, 3]
-            euclidean_dist = torch.sqrt((coord_diff ** 2).sum(dim=-1) + 1e-8)
-            target_dist = torch.log1p(euclidean_dist)
-
-        return F.mse_loss(pred_dist, target_dist)
+        """Delegates to ``pretraining.losses.distpred.pairwise_dist_pred_loss``."""
+        return _pairwise_dist_pred_loss(chunk_embeds, coords, self.dist_pred_head)
 
     def _compute_bypass_contrastive_loss(
         self, input_values: torch.Tensor, mask_time_indices: torch.Tensor
     ):
-        """Two-pass stop-grad InfoNCE (BENDR/DirectCLR style).
+        """Delegates to ``pretraining.losses.infonce.bypass_contrastive_loss``.
 
-        Pass 1 (no_grad): unmasked encoder → project_hid → L2-normalize → targets.
-        Pass 2 (grad):    masked encoder  → project_hid → L2-normalize → queries.
-        InfoNCE over full B×T negative pool (all positions in batch).
-
-        Returns:
-            (loss, query_hidden): loss is scalar; query_hidden is [B, T, D] for VICReg.
+        Builds an empty mask on demand for the unmasked target pass and uses
+        ``self._bypass_temperature``.
         """
         B = input_values.shape[0]
         device = input_values.device
@@ -434,31 +373,17 @@ class Wav2Vec2Backbone(BackboneBase):
         seq_len = self._cached_seq_len
         empty_mask = torch.zeros(B, seq_len, dtype=torch.bool, device=device)
 
-        with torch.no_grad():
-            target_hidden = self.model.wav2vec2(
-                input_values, mask_time_indices=empty_mask
-            ).last_hidden_state                          # [B, T, D]
-            target_proj = self.model.project_hid(target_hidden)  # hook normalizes if set
-            target_proj = F.normalize(target_proj, dim=-1)
+        def _encoder(inp, mask):
+            m = mask if mask is not None else empty_mask
+            return self.model.wav2vec2(inp, mask_time_indices=m).last_hidden_state
 
-        query_hidden = self.model.wav2vec2(
-            input_values, mask_time_indices=mask_time_indices
-        ).last_hidden_state                              # [B, T, D]
-        query_proj = self.model.project_hid(query_hidden)
-        query_proj = F.normalize(query_proj, dim=-1)
-
-        mask = mask_time_indices.bool()                  # [B, T]
-        q = query_proj[mask]                             # [N_masked, D]
-        if q.shape[0] == 0:
-            zero = torch.tensor(0.0, device=device, requires_grad=True)
-            return zero, query_hidden
-
-        t_all = target_proj.reshape(-1, target_proj.shape[-1])  # [B*T, D]
-        pos_idx = mask.reshape(-1).nonzero(as_tuple=True)[0]    # [N_masked]
-
-        logits = q @ t_all.T / self._bypass_temperature          # [N_masked, B*T]
-        loss = F.cross_entropy(logits, pos_idx)
-        return loss, query_hidden
+        return _bypass_contrastive_loss(
+            input_values=input_values,
+            mask_time_indices=mask_time_indices,
+            encoder_forward=_encoder,
+            project_hid=self.model.project_hid,
+            temperature=self._bypass_temperature,
+        )
 
     def _compute_recon_loss(self, input_values: torch.Tensor,
                              mask_time_indices: torch.Tensor) -> torch.Tensor:

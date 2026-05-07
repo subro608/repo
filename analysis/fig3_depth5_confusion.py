@@ -11,7 +11,7 @@ Outputs (under --out-dir, default ray_results/Neurips_2026/depth2_confusion/):
   confusion_grid.png             — 5-panel grid
   summary.json                   — per-model bal_acc, top-1 acc, n_samples
 
-Container: w2v2_cuda_cu128_ibl.sif  (numpy/sklearn/nrrd; CPU only).
+Container: ${CONTAINER}  (numpy/sklearn/nrrd; CPU only).
 """
 import argparse
 import json
@@ -27,29 +27,29 @@ import numpy as np
 import nrrd
 from sklearn.metrics import balanced_accuracy_score, confusion_matrix
 
-ALPHA_ROOT = Path("${REPO_ROOT}")
+ALPHA_ROOT = Path(os.path.expandvars("${REPO_ROOT}"))
 ANNOTATION_PATH = ALPHA_ROOT / "data/allen_ccf/annotation_25.nrrd"
 STRUCTURE_TREE_PATH = ALPHA_ROOT / "data/allen_ccf/structure_tree.json"
 LP_EVAL_META_PATH = (ALPHA_ROOT /
-                     "blind_localization/data/atlas_data/compact_atlas_lp_eval"
-                     "/metadata.pkl")
+                     os.path.expandvars("${DATA_DIR}/atlas_data/eval"
+                     "/metadata.pkl"))
 
-NEURIPS_DIR = Path("${RESULTS_DIR}/Neurips_2026")
-BRAINSTORM_DIR = Path("${RIVAL_DIR}/ray_results/atlas_experiments")
+NEURIPS_DIR = Path(os.path.expandvars("${RESULTS_DIR}/Neurips_2026"))
+RIVAL_BASE = Path(os.path.expandvars("${RIVAL_DIR}/ray_results/atlas_experiments"))
 
 DEFAULT_OUT_BASE = NEURIPS_DIR / "per_region_rmse_scatter"
 
 MODELS = [
     {"key": "anynet", "label": "AnyNet (75k)",
-     "npz": BRAINSTORM_DIR / "2026-04-22/anynet_rival_xyz_hp_allen/refine_posthoc/refined_predictions.npz"},
+     "npz": RIVAL_BASE / "<run_id>/anynet_rival_xyz_hp_allen/refine_posthoc/refined_predictions.npz"},
     {"key": "vit",    "label": "ViT (75k)",
-     "npz": BRAINSTORM_DIR / "2026-04-22/vit_rival_xyz_hp_allen/refine_posthoc/refined_predictions.npz"},
+     "npz": RIVAL_BASE / "<run_id>/vit_rival_xyz_hp_allen/refine_posthoc/refined_predictions.npz"},
     {"key": "distc",  "label": "w2v2 75k distc",
      "npz": NEURIPS_DIR / "w2v2_75k_distc_best/refine_posthoc/refined_predictions.npz"},
     {"key": "pdm",    "label": "w2v2 75k pdm",
      "npz": NEURIPS_DIR / "w2v2_75k_probe_dist_v2_matched/refine_posthoc/refined_predictions.npz"},
     {"key": "qv3",    "label": "w2v2 75k qv3 (ssl_masked)",
-     "npz": NEURIPS_DIR / "w2v2_75k_quantizer_best_v3/refine_posthoc/refined_predictions.npz"},
+     "npz": NEURIPS_DIR / "<run_id>/refine_posthoc/refined_predictions.npz"},
 ]
 
 POSTHOC_KEY = "gauss_wcons_line"
@@ -143,7 +143,7 @@ def build_sid_to_depth(structure_tree_path, target_depth):
     return sid_to_acr, sorted(acrs)
 
 
-SNAP_CACHE_DIR = ALPHA_ROOT / "Lfp2vec_benchmarks/scripts"
+SNAP_CACHE_DIR = ALPHA_ROOT / "scripts"
 
 
 def build_snap_indices(annotation, sid_to_acr, depth):

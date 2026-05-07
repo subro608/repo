@@ -1,12 +1,12 @@
 # ============================================================
 # Wav2Vec2 5K — SSL (InfoNCE) + Probe-Distance Contrastive (combined)
-# Dataset: compact_atlas_merged_probe_dist_5k_matched (leakage-free)
+# Dataset: atlas_data/probe_dist_5k_matched (leakage-free)
 #   - 5K samples per split, 2D shank coords at sample[3]=(horiz, vert) µm
 # HP search: HEBO (heteroscedastic GP + Sobol seeding)
 # Loss: ssl_lambda*InfoNCE + dist_lambda*soft_distance_contrastive
 # Metric: spatial_corr (max) — dist-active runs rank by spatial_corr per feedback_ssl_metric_ranking.md
 # queue_size=0: MoCo disabled (breaks within-probe constraint)
-# v2 (2026-04-24): quantizer_v3 settings — 64 codes/group + diversity=1.0 + normalize_context
+# (revision): quantizer_v3 settings — 64 codes/group + diversity=1.0 + normalize_context
 #   to prevent codebook collapse (was 320 codes + diversity=0.1 → degenerate InfoNCE targets)
 # Speed fix: max_embed_samples=10000 caps spatial_corr embedding (val set is ~105K)
 # ============================================================
@@ -73,7 +73,7 @@ tune_metric: spatial_corr
 tune_metric_mode: max
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}
 
 # ============================================================

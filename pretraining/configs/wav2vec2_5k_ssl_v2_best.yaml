@@ -26,7 +26,7 @@ mask_time_prob: 0.09317
 mask_time_length: 17
 
 # ============================================================
-# Best trial HPs (trial ce9462f0, val_loss=233.744)
+# Best trial HPs (trial <trial_id>, val_loss=233.744)
 # ============================================================
 lr_ssl: 8.0112497574734110e-04
 weight_decay: 6.7957289969846650e-04
@@ -58,5 +58,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

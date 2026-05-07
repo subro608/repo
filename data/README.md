@@ -36,8 +36,8 @@ datasets that the SSL training loop can consume.
 ${DATA_DIR}/
   Allen/sessions/                      # raw NWB
   Allen_w2v2/Allen/                    # session pickles produced by stage 0
-  compact_balanced_session_level/      # output of build_compact_balanced_data
+  atlas_data/      # output of build_compact_balanced_data
   compact_atlas_*/                     # output of build_atlas_dataset
-  compact_atlas_lp_eval/               # 116-class linear-probe eval splits
+  atlas_data/eval/               # 116-class linear-probe eval splits
   channels.csv                         # CCF coordinates by channel
 ```

@@ -2,7 +2,7 @@
 # Wav2Vec2 5K — Masked Reconstruction SSL full training
 # Source trial: 3863adae  val_loss=0.9287  spatial_corr=0.070
 # HEBO job: 4516603 (rt_w2v2_5k_recon) | 60 trials | 10 epochs
-# Dataset: compact_atlas_5k
+# Dataset: atlas_data/scale_5k
 # Epochs: 200
 # ============================================================
 
@@ -25,7 +25,7 @@ xyz_lambda: 0.0
 recon_lambda: 1.0
 
 # ============================================================
-# Best trial HPs (trial 3863adae, val_loss=0.9287)
+# Best trial HPs (trial <trial_id>, val_loss=0.9287)
 # ============================================================
 lr_ssl: 9.417112603221741e-05
 weight_decay: 0.000923425141610871
@@ -57,5 +57,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

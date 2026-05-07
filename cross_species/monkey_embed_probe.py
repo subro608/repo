@@ -25,7 +25,7 @@ import torchaudio
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ALPHA_ROOT = SCRIPT_DIR.parent
-BENCH_ROOT = ALPHA_ROOT / "Lfp2vec_benchmarks"
+BENCH_ROOT = ALPHA_ROOT / "."
 sys.path.insert(0, str(BENCH_ROOT))
 sys.path.insert(0, str(ALPHA_ROOT))
 
@@ -102,7 +102,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", required=True,
                         help='Path to SSL checkpoint, or "pretrained" for raw HF model')
-    parser.add_argument("--monkey-dir", default="${MONKEY_DIR}")
+    parser.add_argument("--monkey-dir", default=os.path.expandvars("${MONKEY_DIR}"))
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--model-name", default=None, help="Label for plots (auto-derived if omitted)")
     parser.add_argument("--samples-per-probe", type=int, default=2000)

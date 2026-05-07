@@ -7,21 +7,24 @@ Each entry: what it does → what it reads → what it writes → how to run.
 
 ## Data & model source workspaces
 
-NeurIPS figures pull from three HPC cluster trees. All shared via group ACLs.
+NeurIPS figures pull from a few separate workspaces (Allen ckpts, rival
+baselines, IBL ckpts) that are wired together via env vars below.
 
-| Owner | NetID | Workspace root | Provides |
-|-------|-------|----------------|----------|
-| **the authors** | `user` | `${REPO_ROOT}` | Allen w2v2 SSL ckpts (5K/25K/75K/240K/1M × distc/pdm/qv3), ft_gauss heads, lp_eval + lp_eval_v2 datasets, plotting scripts, ray_results/Neurips_2026 figures |
-| **the authors** | `rival` | `${RIVAL_DIR}` | Rival baselines (ViT, AnyNet, NeuralBM, KNN-band, KNN-PCA-PSD, HistGBM-band, etc.), d2v / w2v2-large / WavLM ckpts; inventory: `MODEL_WEIGHTS_AND_RESULTS.md` |
-| **collaborator** | `ibl` | `${IBL_DIR}` | IBL w2v2 + whisper-small SSL ckpts, IBL ft_gauss, IBL eval_v2_100k dataset, container `w2v2_cuda_cu128_ibl.sif`, ray_results (IBL); inventory: `active_paths_wav2vec2_ibl.txt`, `whisper_small_paths.txt` |
+| Workspace root | Provides |
+|----------------|----------|
+| `${REPO_ROOT}` | Allen w2v2 SSL ckpts (5K/25K/75K/240K/1M x distc/pdm/qv3), ft_gauss heads, eval datasets, plotting scripts, figures under `${RESULTS_DIR}/` |
+| `${RIVAL_DIR}` | Rival baselines (ViT, AnyNet, NeuralBM, KNN-band, KNN-PCA-PSD, HistGBM-band, etc.) and additional SSL ckpts (d2v / w2v2-large / WavLM) |
+| `${IBL_DIR}`   | IBL w2v2 + whisper-small SSL ckpts, IBL ft_gauss, IBL eval datasets |
 
 **Other supporting trees**
-- `${MONKEY_DIR}/` — shared monkey LFP (4-class, Subject A/B)
-- `${MISHI_DIR}/` — external collaborator's mouse HPC/RSC NeuroPixels LFP
-- `${RESULTS_DIR}/Neurips_2026/` — **all figure outputs land here**
-- `${CONTAINER_DIR}/` — `w2v2_cuda_cu128.sif`, `_ray.sif`, `_ibl.sif`, `_np2.sif`
+- `${MONKEY_DIR}/` -- shared monkey LFP (4-class, Subject A/B)
+- `${EXTERNAL_DATA_DIR}/` -- external mouse HPC/RSC NeuroPixels LFP dataset
+- `${RESULTS_DIR}/` -- **all figure outputs land here**
+- `${CONTAINER_DIR}/` -- Singularity container directory (`${CONTAINER}`)
 
-**Cross-tree convention**: scripts in `user` read Allen ckpts from `user`, IBL ckpts from `ibl`, rival predictions from `rival`, and write all PNG/HTML outputs into `user/ray_results/Neurips_2026/`. `user` and `rival` are both the authors.
+**Cross-tree convention**: scripts read Allen ckpts from `${REPO_ROOT}`,
+IBL ckpts from `${IBL_DIR}`, rival predictions from `${RIVAL_DIR}`, and
+write all PNG/HTML outputs into `${RESULTS_DIR}/`.
 
 ---
 
@@ -77,11 +80,11 @@ Used consistently across all line / bar / KDE / overlay plots. Hex codes are sta
 **Does**: 2×3 paired-scatter grid per anchor — anchor SSL × FT mode vs 6 Allen baselines on Allen lp_eval. One dot per fine-region (116 fids).
 
 **Reads**:
-- Anchor predictions: `ray_results/Neurips_2026/<ssl_dir>/<ft_subdir>/gaussian_predictions.npz` (`ssl_dir ∈ {w2v2_75k_quantizer_best_v3, w2v2_75k_probe_dist_v2_matched, w2v2_75k_distc_best}`; `ft_subdir ∈ {finetune_gaussian_fullft, finetune_gaussian, finetune_gaussian_frozen}`)
+- Anchor predictions: `ray_results/Neurips_2026/<ssl_dir>/<ft_subdir>/gaussian_predictions.npz` (`ssl_dir ∈ {<run_id>, w2v2_75k_probe_dist_v2_matched, w2v2_75k_distc_best}`; `ft_subdir ∈ {finetune_gaussian_fullft, finetune_gaussian, finetune_gaussian_frozen}`)
 - Classical baselines: `ray_results/Neurips_2026/baseline/preds_{histgbm_band,knn_band,knn_pca_psd,pca_ridge_psd}.npz`
-- NN rivals: `${RIVAL_DIR}/ray_results/atlas_experiments/2026-04-22/{vit,anynet}_rival_xyz_hp_allen/gaussian_predictions.npz`
-- Atlas meta: `blind_localization/data/atlas_data/compact_atlas_lp_eval/metadata.pkl` + iblatlas (`AllenAtlas(res_um=25)`)
-- Caches: `Lfp2vec_benchmarks/scripts/.cache_lp_eval_test_meta_fid.npz`, `.cache_lp_eval_fid_volumes.npz`
+- NN rivals: `${RIVAL_DIR}/ray_results/atlas_experiments/<run_id>/{vit,anynet}_rival_xyz_hp_allen/gaussian_predictions.npz`
+- Atlas meta: `${DATA_DIR}/atlas_data/eval/metadata.pkl` + iblatlas (`AllenAtlas(res_um=25)`)
+- Caches: `scripts/.cache_lp_eval_test_meta_fid.npz`, `.cache_lp_eval_fid_volumes.npz`
 
 **Writes** (9 PNGs):
 ```
@@ -91,7 +94,7 @@ ray_results/Neurips_2026/per_region_rmse_scatter/allen_75k_panels/
 
 **Run**:
 ```bash
-singularity exec ${CONTAINER_DIR}/w2v2_cuda_cu128_ibl.sif \
+singularity exec ${CONTAINER_DIR}/${CONTAINER} \
     python3 plot_per_region_avg_anchor_vs_baselines_allen_75k.py \
         --anchors all --agg rmse --size-by-density \
         --out_dir ray_results/Neurips_2026/per_region_rmse_scatter/allen_75k_panels
@@ -115,7 +118,7 @@ ray_results/Neurips_2026/per_region_rmse_scatter/allen_75k_recall_panels/
 
 **Run**:
 ```bash
-singularity exec ${CONTAINER_DIR}/w2v2_cuda_cu128_ibl.sif \
+singularity exec ${CONTAINER_DIR}/${CONTAINER} \
     python3 plot_per_region_recall_anchor_vs_baselines_allen_75k.py \
         --posthoc_key gauss_wcons_line --axis_scale {linear,log,symlog}
 ```
@@ -138,7 +141,7 @@ ray_results/Neurips_2026/per_region_rmse_scatter/allen_75k_roc_voxel_panels/
 
 **Run**:
 ```bash
-singularity exec ${CONTAINER_DIR}/w2v2_cuda_cu128_ibl.sif \
+singularity exec ${CONTAINER_DIR}/${CONTAINER} \
     python3 plot_per_region_roc_voxel_dist_anchor_vs_baselines_allen_75k.py \
         --posthoc_key gauss_wcons_line --curve macro
 ```
@@ -176,10 +179,10 @@ At FPR = 0.1, SSL anchors hit TPR ≈ 0.85 vs AnyNet ≈ 0.55 — **~30 pp gap a
 **Reads**:
 - Model predictions (refined posthoc): `<model_dir>/refine_posthoc/refined_predictions.npz` (key `gauss_wcons_line`)
   - user: `ray_results/Neurips_2026/w2v2_75k_{distc_best, probe_dist_v2_matched, quantizer_best_v3}/refine_posthoc/refined_predictions.npz`
-  - rival: `RivalBaselines/ray_results/atlas_experiments/2026-04-22/{anynet, vit}_rival_xyz_hp_allen/refine_posthoc/refined_predictions.npz`
+  - rival: `RivalBaselines/ray_results/atlas_experiments/<run_id>/{anynet, vit}_rival_xyz_hp_allen/refine_posthoc/refined_predictions.npz`
 - Atlas: `data/allen_ccf/{annotation_25.nrrd, structure_tree.json}`
-- lp_eval canonical maps: `blind_localization/data/atlas_data/compact_atlas_lp_eval/metadata.pkl` (`fine_id_to_acr` 116-fid set + `effective_label_maps_by_depth[depth]` rollup)
-- Snap cache (built once per depth): `Lfp2vec_benchmarks/scripts/.cache_allen25_nearest_<tag>.npz` where `<tag>` is e.g. `d5_lpeval`
+- lp_eval canonical maps: `${DATA_DIR}/atlas_data/eval/metadata.pkl` (`fine_id_to_acr` 116-fid set + `effective_label_maps_by_depth[depth]` rollup)
+- Snap cache (built once per depth): `scripts/.cache_allen25_nearest_<tag>.npz` where `<tag>` is e.g. `d5_lpeval`
 
 **Writes** (per depth, under output dir suffix `_lpeval_snap` for canonical Fig 3 mode):
 ```
@@ -191,8 +194,8 @@ ray_results/Neurips_2026/per_region_rmse_scatter/depth5_confusion_lpeval_snap/
 
 **Run** (Fig 3 — canonical depth 5):
 ```bash
-singularity exec ${CONTAINER_DIR}/w2v2_cuda_cu128_ibl.sif \
-    python3 Lfp2vec_benchmarks/scripts/plot_depth2_confusion_allen.py \
+singularity exec ${CONTAINER_DIR}/${CONTAINER} \
+    python3 scripts/plot_depth2_confusion_allen.py \
         --depth 5 --lp-eval-progression --snap-to-brain
 ```
 
@@ -226,7 +229,7 @@ Class set at depth 5: `DORpm, DORsm, HPF, Isocortex, LZ, MRN, PRT, SCm, alv, fi,
 
 **Does**: 8-rival paired-scatter panel for IBL 75K v2 (309 canonical fids). Anchor = w2v2.
 
-**Reads**: w2v2 anchor `gaussian_predictions.npz` + IBL baselines + iblatlas. IBL eval split: `compact_atlas_lp_eval_v2`.
+**Reads**: w2v2 anchor `gaussian_predictions.npz` + IBL baselines + iblatlas. IBL eval split: `atlas_data/eval_v2`.
 
 **Writes**: `panel_per_region_mean_w2v2_vs_all_75k_ibl_v2.png` (+ `_labeled`, `_240k` variants) under `per_region_rmse_scatter/`.
 

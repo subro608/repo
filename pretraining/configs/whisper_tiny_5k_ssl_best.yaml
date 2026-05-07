@@ -1,7 +1,7 @@
 # ============================================================
 # Whisper-tiny 5K — SSL full training
 # Architecture: openai/whisper-tiny (39M params)
-# HPs adapted from whisper-small best trial c0cfdf58 (val_loss=0.0881)
+# HPs adapted from whisper-small best trial <trial_id> (val_loss=0.0881)
 # Objective: maximise linear probe balanced accuracy (val + test)
 # ============================================================
 
@@ -22,7 +22,7 @@ distpred_lambda_raw: 0.0
 xyz_lambda: 0.0
 
 # ============================================================
-# HPs adapted from whisper-small best trial c0cfdf58
+# HPs adapted from whisper-small best trial <trial_id>
 # Changes vs small: average_top_k_layers 8→4 (tiny only has 4),
 #                   batch_size 16→64 (smaller model fits more)
 # ============================================================
@@ -58,5 +58,5 @@ embed_interval: 10
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

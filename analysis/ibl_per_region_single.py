@@ -37,20 +37,20 @@ def _numpy_shim():
 _numpy_shim()
 
 
-SSL_DIR = ("${IBL_DIR}/ray_results/eval_v2/models/"
-           "crossneg_75k_cd_s500_perchannel/predictions")
-BASE_DIR = "${RESULTS_DIR}/Neurips_2026/baseline_ibl"
-VIT_NPZ = ("${RIVAL_DIR}/ray_results/atlas_experiments/"
-           "2026-04-26/vit_rival_xyz_hp_ibl/refine_posthoc_5fold/"
-           "refined_predictions.npz")
-ANY_NPZ = ("${RIVAL_DIR}/ray_results/atlas_experiments/"
-           "2026-04-26/anynet_rival_xyz_hp_ibl/refine_posthoc_5fold/"
-           "refined_predictions.npz")
-STRICT_309_JSON = ("${IBL_DIR}/ray_results/eval_v2/comparison/"
-                   "regression/strict_309_fine_ids.json")
-IBL_META = ("${IBL_DIR}/data/ibl/"
-            "atlas_index_ibl_v2/metadata.pkl")
-VSP_POSTHOC_KEY = "gauss_cons_depth_regr"
+SSL_DIR = (os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/models/"
+           "crossneg_75k_cd_s500_perchannel/predictions"))
+BASE_DIR = os.path.expandvars("${RESULTS_DIR}/Neurips_2026/baseline_ibl")
+VIT_NPZ = (os.path.expandvars("${RIVAL_DIR}/ray_results/atlas_experiments/"
+           "<run_id>/vit_rival_xyz_hp_ibl/refine_posthoc_5fold/"
+           "refined_predictions.npz"))
+ANY_NPZ = (os.path.expandvars("${RIVAL_DIR}/ray_results/atlas_experiments/"
+           "<run_id>/anynet_rival_xyz_hp_ibl/refine_posthoc_5fold/"
+           "refined_predictions.npz"))
+STRICT_309_JSON = (os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/comparison/"
+                   "regression/strict_309_fine_ids.json"))
+IBL_META = (os.path.expandvars("${IBL_DIR}/data/ibl/"
+            "atlas_index_ibl_v2/metadata.pkl"))
+RIVAL_POSTHOC_KEY = "gauss_cons_depth_regr"
 
 W2V2_COLOR = "#882255"
 
@@ -154,9 +154,9 @@ def load_baseline(name, acr_to_sid):
     return pred, true, meta, fid
 
 
-def load_vsp7230(npz_path, ssl_true):
+def load_rival(npz_path, ssl_true):
     d = np.load(npz_path, allow_pickle=True)
-    pred = d[VSP_POSTHOC_KEY].astype(np.float32)
+    pred = d[RIVAL_POSTHOC_KEY].astype(np.float32)
     true = d["true"].astype(np.float32)
     if not np.array_equal(true, ssl_true):
         raise SystemExit(f"rival true_xyz row order differs from SSL: {npz_path}")
@@ -299,8 +299,8 @@ def plot_one(out_dir, suffix, agg, w_agg, o_agg, counts, rgb_per_region,
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out_dir",
-                    default="${RESULTS_DIR}/Neurips_2026/"
-                            "per_region_rmse_scatter")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                            "per_region_rmse_scatter"))
     ap.add_argument("--out_suffix", default="v2")
     ap.add_argument("--agg", choices=["mean", "rmse", "median"],
                     default="mean")
@@ -355,7 +355,7 @@ def main():
         t0 = time.time()
         print(f"[*] {m['key']}  …", end=" ", flush=True)
         if m["source"] == "rival":
-            o_pred, _ = load_vsp7230(m["npz"], ssl_true)
+            o_pred, _ = load_rival(m["npz"], ssl_true)
             err_o = np.linalg.norm(o_pred[keep] - ssl_true[keep],
                                    axis=1).astype(np.float64)
         elif m["source"] == "baseline":

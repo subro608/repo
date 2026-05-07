@@ -2,7 +2,7 @@
 # Whisper-Small 5K — Probe-Distance Contrastive full training
 # Source trial: 3317e8a0  spatial_corr=0.3536  val_loss=1.6828
 # HEBO job: 4465338 (ws5k_probe_dist_hebo) | 80 trials | 10 epochs
-# Dataset: compact_atlas_5k_probe_dist_v2 (within-probe channel distances)
+# Dataset: atlas_data/probe_dist_5k_v2 (within-probe channel distances)
 # Epochs: 200
 # ============================================================
 
@@ -23,7 +23,7 @@ distpred_lambda: 0.0
 xyz_lambda: 0.0
 
 # ============================================================
-# Best trial HPs (trial 3317e8a0, sc=0.3536, val_loss=1.6828)
+# Best trial HPs (trial <trial_id>, sc=0.3536, val_loss=1.6828)
 # ============================================================
 lr_ssl: 0.00010751927067543252
 weight_decay: 0.0006462145995412895
@@ -40,7 +40,7 @@ queue_size: 0
 probe_batch: true
 
 # Full training settings
-batch_size_ssl: 16        # whisper-small; 16 fits on L40S (64 OOMs, job 4547028)
+batch_size_ssl: 16        # whisper-small; 16 fits on L40S (64 OOMs, job <run_id>)
 ssl_epochs: 200
 amp: false
 num_workers: 4
@@ -56,5 +56,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

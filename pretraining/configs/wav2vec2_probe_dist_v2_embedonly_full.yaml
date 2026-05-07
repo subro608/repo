@@ -42,5 +42,5 @@ max_probe_samples: 0
 detailed_logging: false
 save_checkpoints: false
 
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

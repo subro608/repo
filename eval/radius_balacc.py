@@ -51,15 +51,20 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(SCRIPT_DIR)
 sys.path.insert(0, SCRIPT_DIR)
 
-from plot_depth_xyz_to_class import (
-    DepthAtlasLookup,
-    ATLAS_META_PATH,
-    SCALES,
-    SCALE_COLORS,
-    SCALE_MARKERS,
+from eval_ft_gauss_depth_bal_acc import DepthAtlasLookup  # noqa: E402
+
+DSET_DIR = os.path.join(
+    os.environ.get("DATA_DIR", os.path.join(REPO_ROOT, "data")),
+    "atlas_data", "compact_atlas_lp_eval",
 )
+ATLAS_META_PATH = os.path.join(DSET_DIR, "metadata.pkl")
+SCALES = ["5k", "25k", "75k", "240k", "1M"]
+SCALE_COLORS = {"5k": "#AEC7E8", "25k": "#1F77B4", "75k": "#2CA02C",
+                "240k": "#FF7F0E", "1M": "#D62728"}
+SCALE_MARKERS = {"5k": "o", "25k": "s", "75k": "D", "240k": "^", "1M": "P"}
 
 VARIANTS = {
     "distc":      ("w2v2_{scale}_distc_best",            "W2V2 dist_c_CCF"),
@@ -383,9 +388,9 @@ def plot_all_variants(all_results, n_classes, output_dir, tag, title_suffix, dpi
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--results_dir", default="${RESULTS_DIR}/Neurips_2026")
+    ap.add_argument("--results_dir", default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026"))
     ap.add_argument("--output_dir",
-                    default="${RESULTS_DIR}/Neurips_2026/radius_balacc_w2v2_frozen")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/radius_balacc_w2v2_frozen"))
     ap.add_argument("--finetune", choices=list(FINETUNE), default="cnn_frozen",
                     help="which fine-tune configuration's predictions to score")
     ap.add_argument("--mode", choices=list(MODES), default="raw",
@@ -409,11 +414,11 @@ def main():
                          "auto-routed to <output_dir>/latest/ unless --output_dir "
                          "is set explicitly.")
     ap.add_argument("--hf_pretrained_dir",
-                    default="${RESULTS_DIR}/Neurips_2026/w2v2_pretrained_hf",
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/w2v2_pretrained_hf"),
                     help="root of HF-pretrained w2v2 ft_gauss outputs "
                          "(uses same {ft_subdir}/{npz_name} layout); empty to disable")
     ap.add_argument("--baselines_dir",
-                    default="${RESULTS_DIR}/Neurips_2026/baseline",
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/baseline"),
                     help="dir holding classical baseline pred npz files "
                          "(kNN/PCA-PSD, kNN/band, HistGBM/band); empty to disable")
     ap.add_argument("--dpi", type=int, default=300)

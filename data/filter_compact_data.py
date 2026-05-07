@@ -6,8 +6,8 @@ Does NOT modify the original data.
 
 Usage:
     python filter_compact_data.py \
-        --input blind_localization/data/compact_balanced_session_level \
-        --output blind_localization/data/compact_balanced_no_misc \
+        --input ${DATA_DIR}/atlas_data \
+        --output ${DATA_DIR}/compact_balanced_no_misc \
         --exclude-labels 12
 """
 

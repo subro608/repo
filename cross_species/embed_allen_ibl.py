@@ -118,7 +118,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", required=True)
     ap.add_argument("--allen-split-dir", required=True,
-                    help="Allen LP-eval compact split dir (e.g. .../compact_atlas_lp_eval/test)")
+                    help="Allen LP-eval compact split dir (e.g. .../atlas_data/eval/test)")
     ap.add_argument("--ibl-split-dir", required=True,
                     help="IBL compact split dir (e.g. .../eval_v2_100k/probe_val)")
     ap.add_argument("--shared-fine-ids", default=None,

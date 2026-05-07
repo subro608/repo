@@ -47,7 +47,7 @@ from scripts.finetune_xyz_gaussian import GaussianXYZHead  # noqa: E402
 
 
 # ── Variant registry ─────────────────────────────────────────────────────
-NEURIPS_ROOT = Path("${RESULTS_DIR}/Neurips_2026")
+NEURIPS_ROOT = Path(os.path.expandvars("${RESULTS_DIR}/Neurips_2026"))
 VARIANTS = {
     "distc": {
         "ssl_dir": NEURIPS_ROOT / "w2v2_240k_distc_best",
@@ -56,7 +56,7 @@ VARIANTS = {
         "display": "w2v2_240k_distc",
     },
     "qv3": {
-        "ssl_dir": NEURIPS_ROOT / "w2v2_240k_quantizer_best_v3",
+        "ssl_dir": NEURIPS_ROOT / "<run_id>",
         "ssl_ckpt_name": "ssl_wav2vec2_best.pt",
         "config": BENCH_ROOT / "configs/wav2vec2_quantizer_v3_fullft.yaml",
         "display": "w2v2_240k_quantizer_v3 (ssl_masked)",
@@ -74,7 +74,7 @@ VARIANTS = {
         "display": "w2v2_75k_distc (best_probe)",
     },
     "qv3_75k": {
-        "ssl_dir": NEURIPS_ROOT / "w2v2_75k_quantizer_best_v3",
+        "ssl_dir": NEURIPS_ROOT / "<run_id>",
         "ssl_ckpt_name": "ssl_wav2vec2_best_valloss.pt",
         "config": BENCH_ROOT / "configs/wav2vec2_quantizer_v3_fullft.yaml",
         "display": "w2v2_75k_quantizer_v3 (valloss)",
@@ -290,13 +290,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--variant", required=True, choices=list(VARIANTS.keys()))
     ap.add_argument("--lfp-dir",
-                    default="${EXTERNAL_DATA_DIR}/region_decoding/data/Neuronexus/lfp")
+                    default=os.path.expandvars("${EXTERNAL_DATA_DIR}/region_decoding/data/Neuronexus/lfp"))
     ap.add_argument("--channel-map",
-                    default="${EXTERNAL_DATA_DIR}/region_decoding/data/"
-                            "Neuronexus/channel_map.mat")
+                    default=os.path.expandvars("${EXTERNAL_DATA_DIR}/region_decoding/data/"
+                            "Neuronexus/channel_map.mat"))
     ap.add_argument("--output-dir",
-                    default="${RESULTS_DIR}/Neurips_2026/"
-                            "neuronexus_zero_shot")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                            "neuronexus_zero_shot"))
     ap.add_argument("--batch-size", type=int, default=128)
     ap.add_argument("--sample-rate", type=int, default=1250)
     ap.add_argument("--skip-ssl", action="store_true",

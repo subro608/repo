@@ -32,6 +32,17 @@ from transformers.models.whisper.modeling_whisper import WhisperEncoder
 
 from backbones.base import BackboneBase
 
+try:
+    from losses.distpred import (
+        make_dist_pred_head as _make_dist_pred_head,
+        pairwise_dist_pred_loss as _pairwise_dist_pred_loss,
+    )
+except ImportError:  # pragma: no cover
+    from pretraining.losses.distpred import (
+        make_dist_pred_head as _make_dist_pred_head,
+        pairwise_dist_pred_loss as _pairwise_dist_pred_loss,
+    )
+
 
 class WhisperDistPredBackbone(BackboneBase):
     """Whisper encoder with pairwise distance prediction SSL.
@@ -100,14 +111,7 @@ class WhisperDistPredBackbone(BackboneBase):
         # Pairwise distance prediction MLP
         # Input: [z_i; z_j] concatenated embeddings (2 * D)
         # Output: scalar predicted log-distance
-        D = self._hidden_dim
-        self.dist_pred_head = nn.Sequential(
-            nn.Linear(2 * D, 256),
-            nn.GELU(),
-            nn.Linear(256, 64),
-            nn.GELU(),
-            nn.Linear(64, 1),
-        )
+        self.dist_pred_head = _make_dist_pred_head(self._hidden_dim)
 
         # Step counter for EMA annealing
         self.register_buffer("num_updates", torch.tensor(0, dtype=torch.long))
@@ -184,32 +188,7 @@ class WhisperDistPredBackbone(BackboneBase):
         Returns:
             Scalar MSE loss
         """
-        B = chunk_embeds.shape[0]
-        if B < 2:
-            return (chunk_embeds * 0.0).sum()  # differentiable zero
-
-        # Sample B random pairs (i, j) where i != j
-        idx_i = torch.randint(0, B, (B,), device=chunk_embeds.device)
-        idx_j = torch.randint(0, B - 1, (B,), device=chunk_embeds.device)
-        # Shift j >= i to avoid self-pairs
-        idx_j = idx_j + (idx_j >= idx_i).long()
-
-        # Concatenate pair embeddings
-        z_i = chunk_embeds[idx_i]  # [B, D]
-        z_j = chunk_embeds[idx_j]  # [B, D]
-        pair_embeds = torch.cat([z_i, z_j], dim=-1)  # [B, 2*D]
-
-        # Predict distance
-        pred_dist = self.dist_pred_head(pair_embeds).squeeze(-1)  # [B]
-
-        # Target: log(1 + euclidean_distance)
-        with torch.no_grad():
-            coord_diff = coords[idx_i] - coords[idx_j]  # [B, 3]
-            euclidean_dist = torch.sqrt((coord_diff ** 2).sum(dim=-1) + 1e-8)  # [B]
-            target_dist = torch.log1p(euclidean_dist)  # [B]
-
-        loss = F.mse_loss(pred_dist, target_dist)
-        return loss
+        return _pairwise_dist_pred_loss(chunk_embeds, coords, self.dist_pred_head)
 
     def ssl_forward(self, input_values: torch.Tensor,
                     coords: Optional[torch.Tensor] = None) -> torch.Tensor:

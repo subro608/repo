@@ -24,7 +24,7 @@ Source dispatch:
     `gauss_cons_depth_regr` posthoc variant (matches the script's posthoc
     of channel_consensus + depth_regression OLS line fit).
 
-Container: w2v2_cuda_cu128_ibl.sif (needs iblatlas).
+Container: ${CONTAINER} (needs iblatlas).
 Output: per_region_rmse_scatter_75k_ibl_v2.{png,json}
 """
 import argparse
@@ -59,26 +59,26 @@ _numpy_shim()
 
 
 # ── Paths ─────────────────────────────────────────────────────────────────
-SSL_DIR = ("${IBL_DIR}/ray_results/eval_v2/models/"
-           "crossneg_75k_cd_s500_perchannel/predictions")
-BASE_DIR = "${RESULTS_DIR}/Neurips_2026/baseline_ibl"
-VIT_NPZ = ("${RIVAL_DIR}/ray_results/atlas_experiments/"
-           "2026-04-26/vit_rival_xyz_hp_ibl/refine_posthoc_5fold/"
-           "refined_predictions.npz")
-ANY_NPZ = ("${RIVAL_DIR}/ray_results/atlas_experiments/"
-           "2026-04-26/anynet_rival_xyz_hp_ibl/refine_posthoc_5fold/"
-           "refined_predictions.npz")
-STRICT_309_JSON = ("${IBL_DIR}/ray_results/eval_v2/comparison/"
-                   "regression/strict_309_fine_ids.json")
-IBL_META = ("${IBL_DIR}/data/ibl/"
-            "atlas_index_ibl_v2/metadata.pkl")
+SSL_DIR = (os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/models/"
+           "crossneg_75k_cd_s500_perchannel/predictions"))
+BASE_DIR = os.path.expandvars("${RESULTS_DIR}/Neurips_2026/baseline_ibl")
+VIT_NPZ = (os.path.expandvars("${RIVAL_DIR}/ray_results/atlas_experiments/"
+           "<run_id>/vit_rival_xyz_hp_ibl/refine_posthoc_5fold/"
+           "refined_predictions.npz"))
+ANY_NPZ = (os.path.expandvars("${RIVAL_DIR}/ray_results/atlas_experiments/"
+           "<run_id>/anynet_rival_xyz_hp_ibl/refine_posthoc_5fold/"
+           "refined_predictions.npz"))
+STRICT_309_JSON = (os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/comparison/"
+                   "regression/strict_309_fine_ids.json"))
+IBL_META = (os.path.expandvars("${IBL_DIR}/data/ibl/"
+            "atlas_index_ibl_v2/metadata.pkl"))
 
-VSP_POSTHOC_KEY = "gauss_cons_depth_regr"
+RIVAL_POSTHOC_KEY = "gauss_cons_depth_regr"
 
 MODELS = [
     {"key": "ssl_cd_s500_75k",
      "label": "w2v2 IBL 75k cd σ=500 (perchannel)",
-     "color": "#882255", "source": "ssl_pl2820"},
+     "color": "#882255", "source": "ssl_ibl"},
     {"key": "vit",
      "label": "ViT rival (rival)",
      "color": "#1F78B4", "source": "rival", "npz": VIT_NPZ},
@@ -184,7 +184,7 @@ def apply_posthoc(pred_xyz, meta_strs):
 
 
 # ── Loaders ───────────────────────────────────────────────────────────────
-def load_ssl_pl2820():
+def load_ssl_ibl():
     """Concat 5 test folds. Returns (pred, true, meta, fid)."""
     folds = [np.load(os.path.join(SSL_DIR, f"test_fold_{f}_predictions.npz"),
                      allow_pickle=True) for f in range(5)]
@@ -211,8 +211,8 @@ def load_baseline(name, acr_to_sid):
     return pred, true, meta, fid
 
 
-def load_vsp7230(npz_path, ssl_fid, ssl_true,
-                 posthoc_key=VSP_POSTHOC_KEY):
+def load_rival(npz_path, ssl_fid, ssl_true,
+                 posthoc_key=RIVAL_POSTHOC_KEY):
     """rival row order is identical to SSL (verified element-wise on
     true_xyz). Sanity-check that here, then reuse SSL's per-sample fid."""
     d = np.load(npz_path, allow_pickle=True)
@@ -339,8 +339,8 @@ def annotate_division_strip(ax, runs):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out_dir",
-                    default="${RESULTS_DIR}/Neurips_2026/"
-                            "per_region_rmse_scatter")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                            "per_region_rmse_scatter"))
     ap.add_argument("--top_k", type=int, default=TOP_K)
     ap.add_argument("--y_max", type=float, default=None)
     ap.add_argument("--out_suffix", default="v2",
@@ -369,7 +369,7 @@ def main():
 
     # ── Gather results across models ────────────────────────────────────
     print("[*] Loading SSL (canonical fid source for rival)…", flush=True)
-    ssl_pred, ssl_true, ssl_meta, ssl_fid = load_ssl_pl2820()
+    ssl_pred, ssl_true, ssl_meta, ssl_fid = load_ssl_ibl()
     print(f"    SSL n={len(ssl_pred):,}", flush=True)
 
     results = {}
@@ -377,14 +377,14 @@ def main():
     for m in MODELS:
         t0 = time.time()
         print(f"[*] {m['key']} … ", end="", flush=True)
-        if m["source"] == "ssl_pl2820":
+        if m["source"] == "ssl_ibl":
             pred, true, meta, fid = ssl_pred, ssl_true, ssl_meta, ssl_fid
             pred_post = apply_posthoc(pred, meta)
         elif m["source"] == "baseline":
             pred, true, meta, fid = load_baseline(m["key"], acr_to_sid)
             pred_post = apply_posthoc(pred, meta)
         elif m["source"] == "rival":
-            pred_post, true, fid = load_vsp7230(m["npz"], ssl_fid, ssl_true)
+            pred_post, true, fid = load_rival(m["npz"], ssl_fid, ssl_true)
         else:
             raise SystemExit(f"unknown source: {m['source']!r}")
 
@@ -476,8 +476,8 @@ def main():
     bar_ax.tick_params(axis="y", labelsize=9, colors="#555")
 
     # Plot SSL last (on top)
-    plot_order = [m for m in MODELS if m["source"] != "ssl_pl2820"] + \
-                 [m for m in MODELS if m["source"] == "ssl_pl2820"]
+    plot_order = [m for m in MODELS if m["source"] != "ssl_ibl"] + \
+                 [m for m in MODELS if m["source"] == "ssl_ibl"]
     for m in plot_order:
         ys = np.array([results[m["key"]]["per_sid_rmse"][s]
                        for s in sorted_sids], dtype=np.float64)
@@ -543,9 +543,9 @@ def main():
 
     out_json = os.path.join(args.out_dir, f"per_region_rmse_scatter_75k_ibl_{suffix}.json")
     posthoc_per_source = {
-        "ssl_pl2820": "in-script: channel_consensus + depth_regression",
+        "ssl_ibl": "in-script: channel_consensus + depth_regression",
         "baseline":   "in-script: channel_consensus + depth_regression",
-        "rival":    f"precomputed in npz: {VSP_POSTHOC_KEY}",
+        "rival":    f"precomputed in npz: {RIVAL_POSTHOC_KEY}",
     }
     payload_out = {
         "scale": "75k",

@@ -40,13 +40,13 @@ def _numpy_shim():
 _numpy_shim()
 
 
-SSL_DIR = ("${IBL_DIR}/ray_results/eval_v2/models/"
-           "crossneg_75k_cd_s500_perchannel/predictions")
-VIT_NPZ = ("${RIVAL_DIR}/ray_results/atlas_experiments/"
-           "2026-04-26/vit_rival_xyz_hp_ibl/refine_posthoc_5fold/"
-           "refined_predictions.npz")
-STRICT_309_JSON = ("${IBL_DIR}/ray_results/eval_v2/comparison/"
-                   "regression/strict_309_fine_ids.json")
+SSL_DIR = (os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/models/"
+           "crossneg_75k_cd_s500_perchannel/predictions"))
+VIT_NPZ = (os.path.expandvars("${RIVAL_DIR}/ray_results/atlas_experiments/"
+           "<run_id>/vit_rival_xyz_hp_ibl/refine_posthoc_5fold/"
+           "refined_predictions.npz"))
+STRICT_309_JSON = (os.path.expandvars("${IBL_DIR}/ray_results/eval_v2/comparison/"
+                   "regression/strict_309_fine_ids.json"))
 VSP_POSTHOC_KEY = "gauss_cons_depth_regr"
 
 
@@ -137,8 +137,8 @@ def load_vit(ssl_true):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out_dir",
-                    default="${RESULTS_DIR}/Neurips_2026/"
-                            "per_region_rmse_scatter")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                            "per_region_rmse_scatter"))
     ap.add_argument("--out_suffix", default="v2")
     ap.add_argument("--err_max", type=float, default=None,
                     help="axis cap (µm); default = global 99.5th pct")

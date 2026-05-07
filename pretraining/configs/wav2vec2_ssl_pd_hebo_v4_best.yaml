@@ -1,8 +1,8 @@
 # ============================================================
 # Wav2Vec2 — SSL (InfoNCE) + Probe-Distance Contrastive — FULL TRAINING
-# Best HPs from HEBO v4 (job 7131114), trial 6eb3801d (re-ranked manually).
+# Best HPs from HEBO v4 (job <run_id>), trial <trial_id> (re-ranked manually).
 # Reported best by Ray was wrong (rank 29/80, sc=0.087); true best:
-#   trial 6eb3801d  spatial_corr=0.1978 (peak ep6/10)  val_loss=3414.8
+#   trial <trial_id>  spatial_corr=0.1978 (peak ep6/10)  val_loss=3414.8
 # Forked from wav2vec2_5k_ssl_probe_dist_hebo.yaml (qv3 quantizer baked in,
 # unfreeze=12 fixed, coord_dim=2, probe_batch=true, queue_size=0).
 # Caveat: peak was mid-training (ep6→0.198, ep9→0.132 decay) and dist_lambda
@@ -26,14 +26,14 @@ num_codevector_groups: 2
 diversity_loss_weight: 1.0
 normalize_context: true
 
-# Loss weights — SSL + probe-distance combined (trial 6eb3801d)
+# Loss weights — SSL + probe-distance combined (trial <trial_id>)
 ssl_lambda: 1.0
 dist_lambda: 7.735888958100066
 distpred_lambda: 0.0
 xyz_lambda: 0.0
 
 # ============================================================
-# Best trial HPs (HEBO v4 trial 6eb3801d)
+# Best trial HPs (HEBO v4 trial <trial_id>)
 # ============================================================
 lr_ssl: 3.153432987969737e-05
 weight_decay: 0.024209479919501894
@@ -91,5 +91,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

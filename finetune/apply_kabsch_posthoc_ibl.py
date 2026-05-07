@@ -1,7 +1,7 @@
-"""Apply ibl's `kabsch_per_probe_raw` posthoc to IBL ViT/AnyNet/baseline raw preds.
+"""Apply the IBL pipeline's `kabsch_per_probe_raw` posthoc to IBL ViT/AnyNet/baseline raw preds.
 
 For each model, loads raw per-sample predictions, derives per-sample (pid, ch)
-from SSL's meta_str (row-aligned across all models), then runs ibl's
+from SSL's meta_str (row-aligned across all models), then runs the IBL pipeline's
 anatomy-aware SVD-Kabsch using NP1.0 channel geometry as the rigid template.
 
 Saves refined predictions to:
@@ -10,11 +10,11 @@ Saves refined predictions to:
                pids_str (500000,), channels (500000,), n_probes_fit, n_flipped
 
 Reports overall 3D RMSE before / after Kabsch, both raw (no fold) and
-folded-LR (matches ibl's headline metric convention).
+folded-LR (matches the IBL pipeline's headline metric convention).
 
 Source primitives lifted from
-    ${IBL_DIR}/Lfp2vec_benchmarks/scripts/recompute_refined_3d_metrics.py
-    ${IBL_DIR}/Lfp2vec_benchmarks/scripts/viz_lp_eval_spatial_cloud_5row.py
+    ${IBL_DIR}/Alphabrain_staging/scripts/recompute_refined_3d_metrics.py
+    ${IBL_DIR}/Alphabrain_staging/scripts/viz_lp_eval_spatial_cloud_5row.py
 
 Container: any with numpy. CPU only, ~2 min total for 8 models.
 """
@@ -30,9 +30,9 @@ from pathlib import Path
 
 import numpy as np
 
-# ── Bring ibl's primitives onto sys.path ──────────────────────────────
-PL_ROOT = "${IBL_DIR}"
-sys.path.insert(0, os.path.join(PL_ROOT, "Lfp2vec_benchmarks", "scripts"))
+# ── Bring the IBL pipeline's primitives onto sys.path ──────────────────────────────
+PL_ROOT = "${IBL_DIR}/Alphabrain_staging"
+sys.path.insert(0, os.path.join(PL_ROOT, "scripts"))
 
 
 def _numpy_shim():
@@ -59,6 +59,13 @@ from recompute_refined_3d_metrics import (   # noqa: E402
 # ── Paths ─────────────────────────────────────────────────────────────────
 SSL_DIR = ("${IBL_DIR}/ray_results/eval_v2/models/"
            "crossneg_75k_cd_s500_perchannel/predictions")
+SSL_DIR_BY_KEY = {
+    "ssl_cd_s500_75k":   "${IBL_DIR}/ray_results/eval_v2/models/crossneg_75k_cd_s500_perchannel/predictions",
+    "ssl_cd_s300_75k":   "${IBL_DIR}/ray_results/eval_v2/models/crossneg_75k_cd_s300_perchannel/predictions",
+    "ssl_maskpred_75k":  "${IBL_DIR}/ray_results/eval_v2/models/crossneg_75k_b64_perchannel/predictions",
+    "ssl_chandistc_75k": "${IBL_DIR}/ray_results/eval_v2/models/crossneg_75k_cd_only_perchannel/predictions",
+    "ssl_ccfdistc_75k":  "${IBL_DIR}/ray_results/eval_v2/models/crossneg_75k_ccf_dist_perchannel/predictions",
+}
 BASE_DIR = "${RESULTS_DIR}/Neurips_2026/baseline_ibl"
 VIT_NPZ = ("${RIVAL_DIR}/ray_results/atlas_experiments/"
            "2026-04-26/vit_rival_xyz_hp_ibl/refine_posthoc_5fold/"
@@ -69,10 +76,10 @@ ANY_NPZ = ("${RIVAL_DIR}/ray_results/atlas_experiments/"
 OUT_DIR = "${RESULTS_DIR}/Neurips_2026/kabsch_refined_ibl"
 
 
-# ── ibl's Kabsch lifted verbatim (so this script is self-contained) ───
+# ── the IBL pipeline's Kabsch lifted verbatim (so this script is self-contained) ───
 def kabsch_per_probe_raw(pred_raw, pids, channels):
     """Per-probe SVD-Kabsch using NP1.0 channel geometry as fixed template,
-    with anatomical sign correction. Lifted from ibl/viz_lp_eval_spatial_cloud_5row.
+    with anatomical sign correction. Lifted from the IBL pipeline/viz_lp_eval_spatial_cloud_5row.
 
     For each probe, build P_template and Q_pred per sample:
         P_i = (x_col, 0, depth) from channel_xy_onprobe(ch_i)
@@ -156,18 +163,39 @@ def load_baseline_raw(name):
             np.asarray(d["true"],  dtype=np.float64))
 
 
-def load_vsp_raw(npz_path, key="gauss_raw"):
+def load_rival_raw(npz_path, key="gauss_raw"):
     d = np.load(npz_path, allow_pickle=True)
     return (np.asarray(d[key], dtype=np.float64),
             np.asarray(d["true"], dtype=np.float64))
 
 
+def load_ssl_pred_raw(pred_dir, pred_key="pred_xyz"):
+    """Concat 5 SSL test folds for arbitrary SSL anchor. Returns (pred, true)."""
+    preds, trues = [], []
+    for f in range(5):
+        d = np.load(os.path.join(pred_dir, f"test_fold_{f}_predictions.npz"),
+                    allow_pickle=True)
+        preds.append(np.asarray(d[pred_key], dtype=np.float64))
+        trues.append(np.asarray(d["true_xyz"], dtype=np.float64))
+    return np.concatenate(preds), np.concatenate(trues)
+
+
 # ── Driver ───────────────────────────────────────────────────────────────
 MODELS = [
-    {"key": "vit",          "source": "vsp",  "path": VIT_NPZ,
-     "label": "ViT rival (rival IBL)"},
-    {"key": "anynet",       "source": "vsp",  "path": ANY_NPZ,
-     "label": "AnyNet rival (rival IBL)"},
+    {"key": "ssl_cd_s500_75k",   "source": "ssl",
+     "label": "w2v2 MaskPred + ChanDistc σ=500 (75k)"},
+    {"key": "ssl_cd_s300_75k",   "source": "ssl",
+     "label": "w2v2 MaskPred + ChanDistc σ=300 (75k)"},
+    {"key": "ssl_maskpred_75k",  "source": "ssl",
+     "label": "w2v2 MaskPred only (75k)"},
+    {"key": "ssl_chandistc_75k", "source": "ssl",
+     "label": "w2v2 ChanDistc only (75k)"},
+    {"key": "ssl_ccfdistc_75k",  "source": "ssl",
+     "label": "w2v2 CCFDistc only (75k)"},
+    {"key": "vit",          "source": "rival",  "path": VIT_NPZ,
+     "label": "ViT rival (IBL)"},
+    {"key": "anynet",       "source": "rival",  "path": ANY_NPZ,
+     "label": "AnyNet rival (IBL)"},
     {"key": "histgbm_band", "source": "base", "label": "HistGBM / band"},
     {"key": "knn_band",     "source": "base", "label": "kNN-5 / band"},
     {"key": "knn_pca_psd",  "source": "base", "label": "kNN-5 / PCA(50) PSD"},
@@ -213,8 +241,10 @@ def main():
     for m in selected:
         t0 = time.time()
         print(f"\n[*] {m['key']} ({m['label']})", flush=True)
-        if m["source"] == "vsp":
-            pred, true_m = load_vsp_raw(m["path"], key="gauss_raw")
+        if m["source"] == "rival":
+            pred, true_m = load_rival_raw(m["path"], key="gauss_raw")
+        elif m["source"] == "ssl":
+            pred, true_m = load_ssl_pred_raw(SSL_DIR_BY_KEY[m["key"]])
         else:
             pred, true_m = load_baseline_raw(m["key"])
 

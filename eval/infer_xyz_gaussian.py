@@ -6,7 +6,7 @@ normalization stats) and runs it over one or more CompactDataset splits. No
 training, no optimizer — just forward passes.
 
 Output: `gaussian_predictions.npz` matching the schema consumed by
-`refine_xyz_posthoc.py`:
+`finetune/refine_xyz_posthoc.py`:
     preds  [N, 3]  — µm (denormalized)
     stds   [N, 3]  — µm (denormalized)
     true   [N, 3]  — µm (from CompactDataset coords; zeros if unavailable)
@@ -17,11 +17,11 @@ refinement can recover probe_id/channel_id by reading the pickle files in the
 same order.
 
 Usage:
-    singularity exec --nv ${CONTAINER_DIR}/w2v2_cuda_cu128_ray.sif \\
-        python3 Lfp2vec_benchmarks/scripts/infer_xyz_gaussian.py \\
+    singularity exec --nv ${CONTAINER_DIR}/${CONTAINER} \\
+        python3 eval/infer_xyz_gaussian.py \\
             --checkpoint <model_dir>/finetune_gaussian/best_gaussian_xyz_model.pt \\
-            --config Lfp2vec_benchmarks/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml \\
-            --dataset-dir blind_localization/data/atlas_data/compact_atlas_<session> \\
+            --config pretraining/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml \\
+            --dataset-dir ${DATA_DIR}/atlas_data/compact_atlas_<session> \\
             --splits test \\
             --output-dir <model_dir>/finetune_gaussian_session
 """
@@ -46,7 +46,7 @@ ALPHA_ROOT = os.path.dirname(BENCH_ROOT)
 sys.path.insert(0, BENCH_ROOT)
 sys.path.insert(0, ALPHA_ROOT)
 
-from blind_localization.data.lazyloader_dataset import CompactDataset
+from data.lazyloader_dataset import CompactDataset
 from backbones import get_backbone
 from utils.preprocessing import preprocess_batch
 

@@ -4,7 +4,7 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 
-NR26 = "${RESULTS_DIR}/Neurips_2026"
+NR26 = os.path.expandvars("${RESULTS_DIR}/Neurips_2026")
 OUT_DIR = os.path.join(NR26, "ft_gauss_rmse_analysis")
 os.makedirs(OUT_DIR, exist_ok=True)
 

@@ -23,34 +23,34 @@ set -euo pipefail
 # ----------------------------
 # Container setup
 # ----------------------------
-CONTAINERS_DIR="/scratch/${USER}/containers"
-IMAGE="${CONTAINERS_DIR}/w2v2_cuda_cu128_ray.sif"
+CONTAINERS_DIR="${CONTAINER_DIR:-${WORKSPACE}/containers}"
+IMAGE="${CONTAINERS_DIR}/${CONTAINER}"
 
 # ----------------------------
 # Paths
 # ----------------------------
-REPO_ROOT="/scratch/${USER}/LFP2Vec/repo"
-TRAIN_SCRIPT="${REPO_ROOT}/script/run_finetune_classification.py"
+REPO_ROOT="${REPO_ROOT:-${WORKSPACE}/repo}"
+TRAIN_SCRIPT="${REPO_ROOT}/finetune/linear_probe.py"
 
-LOGDIR="/scratch/${USER}/slurm_logs"
+LOGDIR="${SLURM_LOG_DIR:-${WORKSPACE}/slurm_logs}"
 mkdir -p "${LOGDIR}"
 
 # Compact balanced data (session-level splits with coordinates)
-COMPACT_DATA_DIR="${REPO_ROOT}/blind_localization/data/compact_balanced_session_level"
+COMPACT_DATA_DIR="${DATA_DIR}/atlas_data"
 
-# SSL pre-trained checkpoint (from full SSL training job 2045226, trial bae49661 HPs)
-SSL_CHECKPOINT="${SSL_CHECKPOINT:-/scratch/${USER}/checkpoints/ssl_full_constant_2026-02-13_2045226/best_model}"
+# SSL pre-trained checkpoint produced by the upstream pre-training stage.
+SSL_CHECKPOINT="${SSL_CHECKPOINT:-${CKPT_DIR}/<run_id>/best_model.pt}"
 
 # Checkpoint directory (unique per job)
 DATE_STR=$(date +%Y-%m-%d)
 FT_MODE="${FT_MODE:-linear_probe}"
-CHECKPOINT_DIR="/scratch/${USER}/checkpoints/finetune_${FT_MODE}_${DATE_STR}_${SLURM_JOB_ID}"
+CHECKPOINT_DIR="${CKPT_DIR}/finetune_${FT_MODE}_${DATE_STR}_${SLURM_JOB_ID}"
 mkdir -p "${CHECKPOINT_DIR}"
 
 # ----------------------------
 # Stage compact data to local SSD
 # ----------------------------
-LOCAL_DATA="${SLURM_TMPDIR}/compact_balanced_session_level"
+LOCAL_DATA="${SLURM_TMPDIR}/atlas_data"
 mkdir -p "${LOCAL_DATA}"
 
 echo "===== LOCAL STAGING ====="
@@ -92,7 +92,7 @@ export HF_DATASETS_CACHE="${HF_HOME}/datasets"
 mkdir -p "${HF_HOME}" "${HF_DATASETS_CACHE}"
 
 # WandB configuration
-export WANDB_PROJECT="${WANDB_PROJECT:-lfp2vec_training}"
+export WANDB_PROJECT="${WANDB_PROJECT:-${WANDB_PROJECT}}"
 export WANDB_ENTITY="${WANDB_ENTITY:-${WANDB_ENTITY}}"
 export WANDB_DIR="${WANDB_DIR:-/scratch/${USER}/wandb}"
 export WANDB_CACHE_DIR="${WANDB_CACHE_DIR:-/scratch/${USER}/wandb_cache}"

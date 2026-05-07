@@ -40,16 +40,16 @@ import yaml
 BENCH_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALPHA_ROOT = os.path.dirname(BENCH_ROOT)
 sys.path.insert(0, BENCH_ROOT)
+sys.path.insert(0, os.path.join(BENCH_ROOT, "pretraining"))
 sys.path.insert(0, ALPHA_ROOT)
 
-from blind_localization.data.lazyloader_dataset import CompactDataset
-from backbones import get_backbone
-from utils.preprocessing import preprocess_batch
+from data.lazyloader_dataset import CompactDataset  # noqa: E402
+from backbones import get_backbone  # noqa: E402
+from utils.preprocessing import preprocess_batch  # noqa: E402
 
 # ── Constants ──
-LP_EVAL_DIR = os.path.join(
-    ALPHA_ROOT, "blind_localization/data/atlas_data/compact_atlas_lp_eval"
-)
+DATA_DIR = os.environ.get("DATA_DIR", ALPHA_ROOT)
+LP_EVAL_DIR = os.path.join(DATA_DIR, "atlas_data", "eval")
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 AXIS_NAMES = ["AP", "DV", "ML"]
 

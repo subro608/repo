@@ -1,7 +1,7 @@
 # ============================================================
 # Whisper-small 5K — Distance Prediction full training (best Ray Tune trial)
 # Source trial: f16c9d97  spatial_corr=0.1328 (best in ws5k_distpred_hebo)
-# Previous trial 1887db70 had spatial_corr=0.0823 — was NOT the best
+# Previous trial <trial_id> had spatial_corr=0.0823 — was NOT the best
 # Epochs: 200 (full training with best HPs from ws5k_distpred_hebo)
 # ============================================================
 
@@ -22,7 +22,7 @@ distpred_lambda_raw: 1.0
 xyz_lambda: 0.0
 
 # ============================================================
-# Best trial HPs (trial f16c9d97, spatial_corr=0.1328)
+# Best trial HPs (trial <trial_id>, spatial_corr=0.1328)
 # ============================================================
 lr_ssl: 1.2490267505199136e-05
 weight_decay: 0.0013953325001483745
@@ -51,5 +51,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

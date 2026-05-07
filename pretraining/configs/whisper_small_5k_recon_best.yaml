@@ -23,7 +23,7 @@ xyz_lambda: 0.0
 recon_lambda: 1.0
 
 # ============================================================
-# Best trial HPs (trial 363bd140, val_loss=1.0092)
+# Best trial HPs (trial <trial_id>, val_loss=1.0092)
 # ============================================================
 lr_ssl: 3.537263092724495e-05
 weight_decay: 0.0005725662781410471
@@ -54,5 +54,5 @@ max_probe_samples: 5000
 detailed_logging: true
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}

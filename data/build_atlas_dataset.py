@@ -18,7 +18,7 @@ Phase 2: --from-index
   read raw files to extract signal data and write compact datasets with
   large chunk size (default 5000 samples/file).
 
-  Output: e.g. compact_atlas_13k/ (~8 files total)
+  Output: e.g. atlas_data/scale_13k/ (~8 files total)
 
 Usage (must run inside container):
   # Phase 1: Build index
@@ -26,14 +26,14 @@ Usage (must run inside container):
 
   # Phase 2: Build 13K dataset from index
   python3 script/build_atlas_dataset.py --from-index \
-    --atlas-index blind_localization/data/atlas_index \
-    --output-dir blind_localization/data/compact_atlas_13k \
+    --atlas-index ${DATA_DIR}/atlas_index \
+    --output-dir ${DATA_DIR}/atlas_data/scale_13k \
     --target-per-split 13000
 
   # Phase 2: Build 200K dataset with per-split targets
   python3 script/build_atlas_dataset.py --from-index \
-    --atlas-index blind_localization/data/atlas_index \
-    --output-dir blind_localization/data/compact_atlas_200k \
+    --atlas-index ${DATA_DIR}/atlas_index \
+    --output-dir ${DATA_DIR}/atlas_data/scale_200k \
     --per-split-targets 130000 30000 40000
 """
 
@@ -1340,7 +1340,7 @@ def main():
 
     # Shared args
     parser.add_argument('--raw-dir', default='data/Allen_w2v2/Allen')
-    parser.add_argument('--index-dir', default='blind_localization/data/130k_index',
+    parser.add_argument('--index-dir', default=os.path.expandvars('${DATA_DIR}/130k_index'),
                         help='Directory with balanced_index_{split}.pkl (session splits)')
     parser.add_argument('--channels-csv', default='data/channels.csv')
     parser.add_argument('--atlas', default='data/allen_ccf/annotation_25.nrrd')
@@ -1349,7 +1349,7 @@ def main():
     # Phase 1: Build index
     parser.add_argument('--build-index', action='store_true',
                         help='Phase 1: Scan raw files and build lightweight index')
-    parser.add_argument('--atlas-index', default='blind_localization/data/atlas_index',
+    parser.add_argument('--atlas-index', default=os.path.expandvars('${DATA_DIR}/atlas_index'),
                         help='Directory for atlas index output (Phase 1) / input (Phase 2)')
     parser.add_argument('--coverage-depth', type=int, default=6,
                         help='Depth to check class coverage at (for session reassignment)')
@@ -1357,7 +1357,7 @@ def main():
     # Phase 2: Build from index
     parser.add_argument('--from-index', action='store_true',
                         help='Phase 2: Build compact dataset from pre-built index')
-    parser.add_argument('--output-dir', default='blind_localization/data/compact_atlas_13k')
+    parser.add_argument('--output-dir', default=os.path.expandvars('${DATA_DIR}/atlas_data/scale_13k'))
     parser.add_argument('--target-per-split', type=int, default=0,
                         help='Target samples per split (0 = keep all)')
     parser.add_argument('--per-split-targets', type=int, nargs=3,

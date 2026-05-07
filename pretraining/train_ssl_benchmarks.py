@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unified SSL pretraining script for Lfp2vec multi-backbone benchmark.
+Unified SSL pretraining script for multi-backbone benchmark.
 
 Supports: wav2vec2, wavlm, patchtst, moment, ttm
 Usage:
@@ -33,8 +33,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 # Also add repo for CompactDataset import
-ALPHABRAIN_ROOT = PROJECT_ROOT.parent / "repo"
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+REPO_ROOT_DIR = PROJECT_ROOT.parent / "repo"
+sys.path.insert(0, str(REPO_ROOT_DIR))
 
 from backbones import get_backbone
 from utils.preprocessing import preprocess_batch
@@ -816,7 +816,7 @@ def ssl_trial_trainable(config: Dict[str, Any]) -> None:
             from ray.tune import get_context as _get_tune_context
             trial_name = _get_tune_context().get_trial_name()
             wandb.init(
-                project=os.environ.get("WANDB_PROJECT", "lfp2vec_training"),
+                project=os.environ.get("WANDB_PROJECT", os.path.expandvars("${WANDB_PROJECT}")),
                 entity=os.environ.get("WANDB_ENTITY", None),
                 group=f"ssl_{backbone_name}",
                 name=f"{backbone_name}_{trial_name}",
@@ -852,7 +852,7 @@ def ssl_trial_trainable(config: Dict[str, Any]) -> None:
         atlas_depth = int(atlas_depth)
 
     if compact_data_path and os.path.isdir(compact_data_path):
-        from blind_localization.data.lazyloader_dataset import CompactDataset
+        from data.lazyloader_dataset import CompactDataset
 
         tile_to_length = config.get("tile_to_length", None)
         if tile_to_length is not None:
@@ -924,7 +924,7 @@ def ssl_trial_trainable(config: Dict[str, Any]) -> None:
     # from meta_str (requires channels_csv / extracols datasets).
     probe_batch = bool(config.get("probe_batch", False))
     if probe_batch:
-        from blind_localization.data.lazyloader_dataset import ProbeBatchSampler
+        from data.lazyloader_dataset import ProbeBatchSampler
         _dl_common = dict(
             num_workers=num_workers,
             prefetch_factor=prefetch_factor if num_workers > 0 else None,
@@ -1737,7 +1737,7 @@ def load_config(config_path: str) -> dict:
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="SSL pretraining for Lfp2vec benchmark")
+    parser = argparse.ArgumentParser(description="SSL pretraining benchmark")
     parser.add_argument("--backbone", required=True,
                         choices=["wav2vec2", "wavlm", "wavlm_native", "data2vec", "data2vec_native", "patchtst", "moment", "ttm", "whisper", "whisper_distill", "whisper_distpred"])
     parser.add_argument("--config", type=str, default=None, help="YAML config path")
@@ -1806,7 +1806,7 @@ def main():
     if wandb is not None and not _in_ray_tune_session():
         try:
             wandb.init(
-                project=os.environ.get("WANDB_PROJECT", "lfp2vec_training"),
+                project=os.environ.get("WANDB_PROJECT", os.path.expandvars("${WANDB_PROJECT}")),
                 entity=os.environ.get("WANDB_ENTITY", None),
                 group=f"ssl_full_{args.backbone}",
                 name=os.environ.get("WANDB_RUN_NAME", f"ssl_full_{args.backbone}"),

@@ -227,16 +227,16 @@ def load_structure_tree(tree_path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--joint-ckpt",
-                    default="${RESULTS_DIR}/Neurips_2026/"
-                            "joint_allen_monkey_240k_pdmv2/best_model.pt")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                            "joint_allen_monkey_240k_pdmv2/best_model.pt"))
     ap.add_argument("--config",
                     default=str(BENCH_ROOT / "configs" /
                                 "wav2vec2_probe_dist_v2_embedonly_full.yaml"))
     ap.add_argument("--allen-dir",
                     default=str(ALPHA_ROOT /
-                                "blind_localization/data/atlas_data/"
-                                "compact_atlas_lp_eval/test"))
-    ap.add_argument("--monkey-dir", default="${MONKEY_DIR}")
+                                os.path.expandvars("${DATA_DIR}/atlas_data/"
+                                "atlas_data/eval/test")))
+    ap.add_argument("--monkey-dir", default=os.path.expandvars("${MONKEY_DIR}"))
     ap.add_argument("--allen-max-samples", type=int, default=5000)
     ap.add_argument("--monkey-samples-per-probe", type=int, default=500)
     ap.add_argument("--allen-sr", type=int, default=1250)
@@ -244,8 +244,8 @@ def main():
     ap.add_argument("--structure-tree",
                     default=str(ALPHA_ROOT / "data/allen_ccf/structure_tree.json"))
     ap.add_argument("--output-dir",
-                    default="${RESULTS_DIR}/Neurips_2026/"
-                            "pca3d_allen_monkey_joint")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                            "pca3d_allen_monkey_joint"))
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--model-name", default="joint_allen_monkey_240k_pdmv2")

@@ -23,10 +23,10 @@ Output schema:
     channel_ids [N]      str
 
 Usage:
-    singularity exec --nv ${CONTAINER_DIR}/w2v2_cuda_cu128_ray.sif \\
-        python3 Lfp2vec_benchmarks/scripts/infer_xyz_gaussian_raw.py \\
+    singularity exec --nv ${CONTAINER_DIR}/${CONTAINER} \\
+        python3 scripts/infer_xyz_gaussian_raw.py \\
             --checkpoint <ckpt>/best_gaussian_xyz_model.pt \\
-            --config Lfp2vec_benchmarks/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml \\
+            --config pretraining/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml \\
             --sessions 715093703 \\
             --output-dir <out>/session_715093703/infer_gaussian
 """

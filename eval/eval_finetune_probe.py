@@ -6,7 +6,7 @@ Modes:
   full  — Unfreeze entire backbone (lower LR) + MLP head
   all   — Run both ft2 and full
 
-Train/val: compact_atlas_25k  |  Test: compact_atlas_eval_sets (set1..set5)
+Train/val: atlas_data/scale_25k  |  Test: compact_atlas_eval_sets (set1..set5)
 Probe depth: 9 (105 effective classes)
 
 Outputs per run (in output_dir/):
@@ -47,8 +47,8 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-ALPHABRAIN_ROOT = PROJECT_ROOT.parent / "repo"
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+REPO_ROOT_DIR = PROJECT_ROOT.parent / "repo"
+sys.path.insert(0, str(REPO_ROOT_DIR))
 
 from backbones import get_backbone
 from utils.preprocessing import preprocess_batch
@@ -431,9 +431,9 @@ def main():
     parser.add_argument("--checkpoint", required=True)
 
     DEFAULT_TRAIN = str(Path("/scratch") / os.environ.get("USER", "user") /
-                        "LFP2Vec/repo/blind_localization/data/atlas_data/compact_atlas_25k")
+                        "${DATA_DIR}/atlas_data/scale_25k")
     DEFAULT_TEST  = str(Path("/scratch") / os.environ.get("USER", "user") /
-                        "LFP2Vec/repo/blind_localization/data/atlas_data/compact_atlas_eval_sets")
+                        "${DATA_DIR}/atlas_data/compact_atlas_eval_sets")
     parser.add_argument("--train_data_path", type=str, default=DEFAULT_TRAIN)
     parser.add_argument("--test_data_path",  type=str, default=DEFAULT_TEST)
     parser.add_argument("--output_dir", type=str, default="")
@@ -469,7 +469,7 @@ def main():
 
     if wandb is not None:
         wandb.init(
-            project=os.environ.get("WANDB_PROJECT", "lfp2vec_eval"),
+            project=os.environ.get("WANDB_PROJECT", os.path.expandvars("${WANDB_PROJECT}")),
             entity=os.environ.get("WANDB_ENTITY", None),
             group=f"eval_ft_{args.backbone}",
             name=f"eval_ft_{args.backbone}_{args.mode}",
@@ -493,7 +493,7 @@ def main():
     id_to_name = _meta.get("effective_id_to_name_by_depth", {}).get(PROBE_DEPTH, {})
     log(f"Probe depth={PROBE_DEPTH}, num_classes={num_classes}")
 
-    from blind_localization.data.lazyloader_dataset import CompactDataset
+    from data.lazyloader_dataset import CompactDataset
 
     train_ds = CompactDataset(os.path.join(args.train_data_path, "train"),
                               include_labels=True, gpu_resample=True, atlas_depth=PROBE_DEPTH)

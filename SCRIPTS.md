@@ -1,4 +1,4 @@
-# Lfp2vec_benchmarks — Script Reference
+# Script Reference
 
 All scripts live in `scripts/`. All sbatch jobs: 1 node, ${SLURM_PARTITION}, `${SLURM_ACCOUNT}`.
 
@@ -139,9 +139,8 @@ All scripts live in `scripts/`. All sbatch jobs: 1 node, ${SLURM_PARTITION}, `${
 
 | Script | Purpose |
 |--------|---------|
-| `run_raytune.py` | Main Ray Tune entry point (HEBO searcher, _temp_dir fix at line 147) |
-| `train_ssl.py` | Full training entry point (single GPU) |
-| `train_ssl_ddp.py` | Full training entry point (DDP multi-GPU) |
+| `pretraining/train.py` | Full SSL training entry point (single GPU) |
+| `pretraining/train_ssl_benchmarks.py` | Multi-backbone benchmark training loop |
 | `eval_whisper_region.py` | Region eval: linear/mlp/finetune/full_finetune (105-class) |
 | `eval_wav2vec2_region.py` | Same as above for wav2vec2 backbone |
 | `visualize_session_predictions.py` | Session atlas viz (supports --replot to skip inference) |

@@ -22,7 +22,7 @@ Outputs (one per anchor, 9 total):
     ray_results/Neurips_2026/per_region_rmse_scatter/
         panel_per_region_mean_<ssl>_<ft>_vs_baselines_75k_allen[_labeled].png
 
-Container: w2v2_cuda_cu128_ibl.sif (needs iblatlas for region.rgb + acronym).
+Container: ${CONTAINER} (needs iblatlas for region.rgb + acronym).
 """
 import argparse
 import os
@@ -43,19 +43,19 @@ except ImportError:
 
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-ALPHABRAIN_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))
-DSET_DIR = os.path.join(
-    ALPHABRAIN_ROOT, "blind_localization/data/atlas_data/compact_atlas_lp_eval"
-)
+DATA_DIR = os.environ.get("DATA_DIR", os.path.dirname(os.path.dirname(SCRIPT_DIR)))
+RESULTS_DIR = os.environ.get("RESULTS_DIR", os.path.join(DATA_DIR, "results"))
+RIVAL_DIR = os.environ.get("RIVAL_DIR", os.path.join(DATA_DIR, "rival"))
+DSET_DIR = os.path.join(DATA_DIR, "atlas_data", "eval")
 ATLAS_META_PATH = os.path.join(DSET_DIR, "metadata.pkl")
 META_CACHE_FID = os.path.join(SCRIPT_DIR, ".cache_lp_eval_test_meta_fid.npz")
 VOLUME_CACHE_FID = os.path.join(SCRIPT_DIR, ".cache_lp_eval_fid_volumes.npz")
 
-NEURIPS_DIR = "${RESULTS_DIR}/Neurips_2026"
+NEURIPS_DIR = os.path.join(RESULTS_DIR, "Neurips_2026")
 BASELINE_DIR = os.path.join(NEURIPS_DIR, "baseline")
 
 SSL_VARIANTS = [
-    {"key": "qv3",   "ssl_dir": "w2v2_75k_quantizer_best_v3",
+    {"key": "qv3",   "ssl_dir": "<run_id>",
      "label": "SSL-masked"},
     {"key": "pdm",   "ssl_dir": "w2v2_75k_probe_dist_v2_matched",
      "label": "within-probe channel dist-contrastive"},
@@ -67,7 +67,7 @@ FT_MODES = [
     {"key": "cnnfr",  "subdir": "finetune_gaussian",         "label": "CNN-frozen"},
     {"key": "fr",     "subdir": "finetune_gaussian_frozen",  "label": "Fully frozen"},
 ]
-VSP_BASE = "${RIVAL_DIR}/ray_results/atlas_experiments/2026-04-22"
+VSP_BASE = os.path.join(RIVAL_DIR, "ray_results", "atlas_experiments", "<run_id>")
 
 BASELINES = [
     {"key": "histgbm_band",  "label": "HistGBM / band power",  "color": "#FB5607",

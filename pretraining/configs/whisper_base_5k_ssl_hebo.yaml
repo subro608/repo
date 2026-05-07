@@ -49,7 +49,7 @@ tune_metric: val_loss
 tune_metric_mode: min
 
 # WandB
-wandb_project: lfp2vec_training
+wandb_project: ${WANDB_PROJECT}
 wandb_entity: ${WANDB_ENTITY}
 
 # ============================================================

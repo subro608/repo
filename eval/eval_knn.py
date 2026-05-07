@@ -25,7 +25,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import balanced_accuracy_score, accuracy_score
 from scipy.stats import spearmanr
 
-RESULTS_BASE = Path("${RESULTS_DIR}/Neurips_2026")
+RESULTS_BASE = Path(os.path.expandvars("${RESULTS_DIR}/Neurips_2026"))
 
 
 def log(msg):

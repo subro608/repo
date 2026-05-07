@@ -28,16 +28,16 @@ Sample format (5-tuple):
 probe_groups.pkl  maps  probe_id -> [global_sample_indices]  for ProbeBatchSampler.
 
 Usage:
-    singularity exec ${CONTAINER_DIR}/w2v2_cuda_cu128.sif \\
+    singularity exec ${CONTAINER_DIR}/${CONTAINER} \\
         python3 script/build_probe_dist_v2_any_scale.py \\
-            --src-dir  blind_localization/data/atlas_data/compact_atlas_25k \\
-            --dst-dir  blind_localization/data/atlas_data/compact_atlas_25k_probe_dist_v2 \\
+            --src-dir  ${DATA_DIR}/atlas_data/scale_25k \\
+            --dst-dir  ${DATA_DIR}/atlas_data/scale_25k_probe_dist_v2 \\
             --target-samples 25000
 
-    singularity exec ${CONTAINER_DIR}/w2v2_cuda_cu128.sif \\
+    singularity exec ${CONTAINER_DIR}/${CONTAINER} \\
         python3 script/build_probe_dist_v2_any_scale.py \\
-            --src-dir  blind_localization/data/atlas_data/compact_atlas_75k \\
-            --dst-dir  blind_localization/data/atlas_data/compact_atlas_75k_probe_dist_v2 \\
+            --src-dir  ${DATA_DIR}/atlas_data/scale_75k \\
+            --dst-dir  ${DATA_DIR}/atlas_data/probe_dist_v2 \\
             --target-samples 75000
 """
 
@@ -429,9 +429,9 @@ def main():
         description="Build compact_atlas_{scale}_probe_dist_v2 from any compact_atlas."
     )
     parser.add_argument("--src-dir",   required=True,
-                        help="Source compact_atlas directory (e.g. blind_localization/data/atlas_data/compact_atlas_25k)")
+                        help="Source compact_atlas directory (e.g. ${DATA_DIR}/atlas_data/scale_25k)")
     parser.add_argument("--dst-dir",   required=True,
-                        help="Output directory (e.g. blind_localization/data/atlas_data/compact_atlas_25k_probe_dist_v2)")
+                        help="Output directory (e.g. ${DATA_DIR}/atlas_data/scale_25k_probe_dist_v2)")
     parser.add_argument("--target-samples", type=int, required=True,
                         help="Target samples per split (e.g. 25000 or 75000)")
     parser.add_argument("--raw-dir",   default="data/Allen_w2v2/Allen",

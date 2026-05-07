@@ -4,7 +4,7 @@
 Usage:
     python eval_embeddings_pca_xyz.py \
         --results-dir ${RESULTS_DIR}/benchmarks/whisper_30s_xyz_2231054 \
-        --data-dir blind_localization/data/compact_balanced_session_level \
+        --data-dir ${DATA_DIR}/atlas_data \
         --backbone whisper_distill \
         --output-dir ${RESULTS_DIR}/eval/pca_xyz_analysis
 
@@ -44,7 +44,7 @@ for p in [BENCH_ROOT, ALPHA_ROOT]:
 
 from backbones import get_backbone
 from utils.preprocessing import preprocess_batch
-from blind_localization.data.lazyloader_dataset import CompactDataset
+from data.lazyloader_dataset import CompactDataset
 
 
 def log(msg):

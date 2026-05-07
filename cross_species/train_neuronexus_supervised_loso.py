@@ -36,7 +36,7 @@ from transformers import (AutoFeatureExtractor, AutoModelForAudioClassification,
 
 # ── Constants ────────────────────────────────────────────────────────────
 NN_REGION_NAMES = {0: "Cortex", 1: "CA1", 2: "CA2", 3: "CA3", 4: "DG"}
-NN_LFP_DIR = "${EXTERNAL_DATA_DIR}/region_decoding/data/Neuronexus/lfp"
+NN_LFP_DIR = os.path.expandvars("${EXTERNAL_DATA_DIR}/region_decoding/data/Neuronexus/lfp")
 DEFAULT_NN_SESSIONS = [
     "AD_HF01_1", "AD_HF02_2", "AD_HF02_4", "AD_HF03_1", "AD_HF03_2",
     "NN_syn_01", "NN_syn_02",
@@ -44,27 +44,27 @@ DEFAULT_NN_SESSIONS = [
 
 VARIANTS = {
     "allen_pdm_240k": {
-        "ssl_ckpt": "${RESULTS_DIR}/Neurips_2026/"
+        "ssl_ckpt": os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
                     "w2v2_240k_probe_dist_v2_matched/checkpoints/"
-                    "ssl_wav2vec2_best.pt",
+                    "ssl_wav2vec2_best.pt"),
         "display": "Allen 240K probe_dist_matched",
     },
     "allen_pdm_75k": {
-        "ssl_ckpt": "${RESULTS_DIR}/Neurips_2026/"
+        "ssl_ckpt": os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
                     "w2v2_75k_probe_dist_v2_matched/checkpoints/"
-                    "ssl_wav2vec2_best_valloss.pt",
+                    "ssl_wav2vec2_best_valloss.pt"),
         "display": "Allen 75K probe_dist_matched",
     },
     "ibl_cd500_240k": {
-        "ssl_ckpt": "${IBL_DIR}/ray_results/benchmarks/"
+        "ssl_ckpt": os.path.expandvars("${IBL_DIR}/ray_results/benchmarks/"
                     "w2v2_v2_crossneg_240k_chandist_s500_clean_6896816/"
-                    "checkpoints/ssl_wav2vec2_best.pt",
+                    "checkpoints/ssl_wav2vec2_best.pt"),
         "display": "IBL 240K chandist σ=500",
     },
     "ibl_cd500_75k": {
-        "ssl_ckpt": "${IBL_DIR}/ray_results/benchmarks/"
+        "ssl_ckpt": os.path.expandvars("${IBL_DIR}/ray_results/benchmarks/"
                     "w2v2_v2_crossneg_75k_chandist_s500_5653103/"
-                    "checkpoints/ssl_wav2vec2_best_valloss.pt",
+                    "checkpoints/ssl_wav2vec2_best_valloss.pt"),
         "display": "IBL 75K chandist σ=500",
     },
 }
@@ -298,7 +298,7 @@ def run_one_loso(args):
         import wandb
         wandb.init(
             project="neuronexus_supervised_ft",
-            entity="${WANDB_ENTITY}",
+            entity=os.path.expandvars("${WANDB_ENTITY}"),
             name=f"{args.variant}_{args.test_session}",
             config={
                 "variant": args.variant,
@@ -406,8 +406,8 @@ def main():
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--grad-accum", type=int, default=4)
     ap.add_argument("--output-base", type=str,
-                    default="${RESULTS_DIR}/Neurips_2026/"
-                            "neuronexus_supervised_ft")
+                    default=os.path.expandvars("${RESULTS_DIR}/Neurips_2026/"
+                            "neuronexus_supervised_ft"))
     ap.add_argument("--no-wandb", dest="wandb", action="store_false")
     ap.set_defaults(wandb=True)
     args = ap.parse_args()

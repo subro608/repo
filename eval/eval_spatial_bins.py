@@ -45,8 +45,8 @@ import seaborn as sns
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-ALPHABRAIN_ROOT = PROJECT_ROOT.parent
-sys.path.insert(0, str(ALPHABRAIN_ROOT))
+REPO_ROOT_DIR = PROJECT_ROOT.parent
+sys.path.insert(0, str(REPO_ROOT_DIR))
 
 from backbones.whisper_backbone import WhisperBackbone
 from backbones.whisper_distill_backbone import WhisperDistillBackbone
@@ -724,8 +724,8 @@ def main():
     # Init wandb
     if wandb is not None:
         wandb.init(
-            project=os.environ.get("WANDB_PROJECT", "lfp2vec_training"),
-            entity=os.environ.get("WANDB_ENTITY", "${WANDB_ENTITY}"),
+            project=os.environ.get("WANDB_PROJECT", os.path.expandvars("${WANDB_PROJECT}")),
+            entity=os.environ.get("WANDB_ENTITY", os.path.expandvars("${WANDB_ENTITY}")),
             group="spatial_bin_eval",
             name=f"spatial_bins_{args.backbone}_{args.mode}_{args.model_id.split('/')[-1]}"
                  + ("_ssl" if args.ssl_checkpoint else ""),
@@ -751,7 +751,7 @@ def main():
         f"hidden_dim={backbone.hidden_dim}")
 
     # Load data
-    from blind_localization.data.lazyloader_dataset import CompactDataset
+    from data.lazyloader_dataset import CompactDataset
 
     # gpu_resample=True: keep data at native 1250 Hz; preprocess_batch() resamples on GPU.
     ds_kwargs = dict(include_labels=True, verbose=True, gpu_resample=True)

@@ -27,7 +27,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 from scipy.stats import spearmanr
 
-RESULTS_BASE = Path("${RESULTS_DIR}/Neurips_2026")
+RESULTS_BASE = Path(os.path.expandvars("${RESULTS_DIR}/Neurips_2026"))
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 LOG_VAR_MIN = -10.0

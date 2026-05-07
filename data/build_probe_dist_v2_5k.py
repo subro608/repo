@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build compact_atlas_5k_probe_dist_v2 dataset.
+"""Build atlas_data/probe_dist_5k_v2 dataset.
 
-Flattens compact_atlas_5k_probe_dist (group format) into individual channel
+Flattens atlas_data/probe_dist_5k (group format) into individual channel
 samples, with a ``probe_groups.pkl`` index for ProbeBatchSampler.
 
 Key design:
@@ -22,7 +22,7 @@ Sample format (5-tuple):
     - ccf_coords: np.float32[3]     — (ap, dv, lr) in µm from Allen CCF
 
 Usage:
-    singularity exec ${CONTAINER_DIR}/w2v2_cuda_cu128.sif \\
+    singularity exec ${CONTAINER_DIR}/${CONTAINER} \\
         python3 script/build_probe_dist_v2_5k.py
 """
 
@@ -36,8 +36,8 @@ import numpy as np
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
-SRC_DIR        = "blind_localization/data/atlas_data/compact_atlas_5k_probe_dist"
-DST_DIR        = "blind_localization/data/atlas_data/compact_atlas_5k_probe_dist_v2"
+SRC_DIR        = os.path.expandvars("${DATA_DIR}/atlas_data/probe_dist_5k")
+DST_DIR        = os.path.expandvars("${DATA_DIR}/atlas_data/probe_dist_5k_v2")
 TARGET_SAMPLES = 5000
 MIN_PER_PROBE  = 32    # minimum samples per probe (= minimum meaningful batch)
 SEED           = 42

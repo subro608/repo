@@ -14,10 +14,10 @@ Label space (4 classes, alphabetical):
   3 = area_9|46
   -1 = OOD (Subject B anterior_to_FEF; never in train)
 
-Usage (inside w2v2_cuda_cu128_np2.sif):
+Usage (inside ${CONTAINER}):
     python3 finetune_monkey_only.py \\
         --backbone-ckpt /path/to/ssl.pt \\
-        --config Lfp2vec_benchmarks/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml \\
+        --config pretraining/configs/wav2vec2_probe_dist_v2_embedonly_full.yaml \\
         --output-dir ${RESULTS_DIR}/Neurips_2026/monkey_only_240k_pdmv2/
 """
 import argparse
@@ -194,7 +194,7 @@ def main():
     p.add_argument("--backbone-ckpt", required=True)
     p.add_argument("--config", default=os.path.join(
         BENCH_ROOT, "configs/wav2vec2_probe_dist_v2_embedonly_full.yaml"))
-    p.add_argument("--monkey-dir", default="${MONKEY_DIR}")
+    p.add_argument("--monkey-dir", default=os.path.expandvars("${MONKEY_DIR}"))
     p.add_argument("--output-dir", required=True)
     p.add_argument("--epochs", type=int, default=30)
     p.add_argument("--batch-size", type=int, default=48)

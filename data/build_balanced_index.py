@@ -613,7 +613,7 @@ def main():
     parser.add_argument("--data-path", type=str, required=True, help="Path to session pickles")
     parser.add_argument("--output", type=str, required=True, help="Output path for balanced index pickle")
     parser.add_argument("--channels-csv", type=str,
-                        default="${REPO_ROOT}/data/channels.csv",
+                        default=os.path.expandvars("${REPO_ROOT}/data/channels.csv"),
                         help="Path to channels.csv for coordinate filtering")
     parser.add_argument("--n-per-class", type=int, default=1000, help="Number of samples per class per split")
     parser.add_argument("--seed", type=int, default=42, help="Random seed for sampling")
